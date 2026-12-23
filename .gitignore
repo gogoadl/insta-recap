@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+# 테스트용 인스타 내보내기 파일은 개인정보라 올리지 않음
+*.zip

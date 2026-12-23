@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>한 해 일력</title>
+<meta name="description" content="질문 네 개로 인스타 유형을 뽑고 친구랑 궁합 점수를 봐요. 로그인 없이 바로 돼요.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="우리 인스타 궁합 몇 점? | 한 해 일력">
+<meta property="og:description" content="질문 네 개면 내 유형이랑 친구랑 몇 점인지 나와요. 로그인 없음.">
+<!-- 도메인을 바꾸면 아래 두 주소도 바꿀 것 (미리보기는 전체 주소여야 함) -->
+<meta property="og:url" content="https://gogoadl.github.io/insta-recap/">
+<meta property="og:image" content="https://gogoadl.github.io/insta-recap/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23fbfaf6'/%3E%3Cpath d='M0 5a5 5 0 0 1 5-5h22a5 5 0 0 1 5 5v6H0z' fill='%23c9211b'/%3E%3Cpath d='M9 17h14v9H9z' fill='%231b3f9c'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:light-dark(#c9211b,#8f1511);--paper:#fbfaf6;--ink:#17181c;--blue:#1b3f9c}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:#fff;font:16px/1.6 "IBM Plex Sans KR","Noto Sans KR","Noto Sans CJK KR",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Black Han Sans","Noto Sans CJK KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.in{max-width:1080px;margin:auto;padding-inline:20px}
+button,.pick,select{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:48px;border-radius:6px;border:0;padding:0 18px;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center;padding-block:28px 48px}
+#rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;border-radius:8px;box-shadow:0 14px 0 -4px #0003}
+#rail::-webkit-scrollbar{display:none}
+#rail canvas{flex:0 0 100%;width:100%;aspect-ratio:9/16;scroll-snap-align:start;display:block}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.nav button{background:#0003;color:#fff;min-width:72px}
+.nav button:disabled{opacity:.4;cursor:default}
+h1{font-size:clamp(38px,6vw,52px)}
+.lead{font-size:17px;margin:14px 0 24px;max-width:32em}
+#share{width:100%;min-height:56px;margin-top:12px;background:var(--ink);color:#fff;font-weight:700}
+#quick{width:100%;min-height:64px;background:var(--ink);color:#fff;font-size:19px;font-weight:700;margin-bottom:10px}
+.pick{display:flex;align-items:center;justify-content:center;border:2px solid #fff;color:#fff;min-height:52px;text-align:center}
+.pick:focus-within,.pick.over{outline:3px solid #fff;outline-offset:3px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#msg{min-height:26px;margin:12px 0 18px}
+.row{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row button{flex:1}.row button,.row select{background:var(--paper);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--ink)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr);padding-top:20px}.stage{width:min(100%,360px);margin:auto;order:2}#msg{margin-bottom:0}}
+</style>
+<main class="in top">
+ <div class="stage">
+  <div id="rail" tabindex="0" role="region" aria-label="결산 카드"></div>
+  <div class="nav"><button id="prev">이전</button><span id="pos" aria-live="polite">1 / 6</span><button id="next">다음</button></div>
+  <button id="share">친구랑 궁합 보기</button>
+  <div class="row"><button id="save">이 카드 저장</button><select id="year" aria-label="연도"></select></div>
+  <label class="chk"><input id="mask" type="checkbox">계정 이름 가리기</label>
+ </div>
+ <div>
+  <h1>올해 내 인스타,<br>한 장씩 넘겨보기</h1>
+  <p class="lead">질문 네 개면 내 유형이 나와요. 친구한테 링크를 보내면 둘이 몇 점인지도 나와요. 사진과 ZIP은 이 브라우저 안에서만 읽고, 궁합 링크에는 닉네임과 고른 답만 담겨요.</p>
+  <button id="quick">바로 만들기</button>
+  <label class="pick" id="drop">ZIP으로 진짜 기록 보기<input id="file" type="file" accept=".zip,.json" multiple></label>
+  <p id="msg" role="status">지금 보이는 카드는 지어낸 예시 기록이에요.</p>
+ </div>
+</main>
+<style>
+.how{background:var(--paper);color:var(--ink);padding-block:52px 60px}
+.how h2{font-size:34px;margin-bottom:22px}
+.how ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 32px}
+.how li b{display:block;font-size:18px;border-top:4px solid var(--blue);padding-top:12px;margin-bottom:4px}
+.how .note{margin:34px 0 0;max-width:62ch}
+footer{padding-block:26px;font-size:14px}
+dialog{border:0;border-radius:8px;background:var(--paper);color:var(--ink);padding:16px;max-width:min(92vw,380px)}
+dialog textarea{border:2px solid #aaa69a;border-radius:6px;padding:10px;background:#fff;color:#17181c}
+dialog img{width:100%;max-height:68vh;object-fit:contain;display:block}
+dialog button{background:var(--ink);color:#fff;width:100%}
+</style>
+<style>
+#ask{width:min(92vw,420px);padding:22px}
+#ask h2{font-size:28px;margin:6px 0 18px}
+#ask .opts{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#ask .opts.m{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ask button{min-height:54px}
+#ask .opts button{background:#e6e3d9;color:var(--ink)}
+#ask :focus-visible{outline-color:var(--blue)}
+#ask .plain{background:none;color:var(--ink);min-height:44px;margin-top:8px}
+#ask label{display:block;font-weight:600;margin-bottom:16px}
+#ask input{display:block;width:100%;min-height:48px;font-size:16px;font-family:inherit;margin-top:6px;padding:10px;border:2px solid #aaa69a;border-radius:6px;background:#fff;color:var(--ink)}
+</style>
+<dialog id="ask" aria-labelledby="q"><div id="step"></div><h2 id="q"></h2><div id="opts" class="opts"></div>
+ <div id="extra" hidden><label>닉네임 (친구한테 보임)<input id="nick" maxlength="8" autocomplete="off"></label><label>최애 계정 (안 써도 돼요)<input id="fav" maxlength="30" autocomplete="off" autocapitalize="off"></label><label>올해의 사진 4장까지 (안 넣어도 돼요)<input id="pics" type="file" accept="image/*" multiple></label><button id="make">카드 만들기</button></div>
+ <button id="back" class="plain">뒤로</button></dialog>
+<dialog id="ldlg"><p style="margin:0 0 10px">아래 글을 복사해서 친구한테 보내세요.</p><textarea id="link" readonly rows="5" aria-label="공유 글" style="width:100%;font-size:16px"></textarea><p style="margin:12px 0 0"><button id="lclose">닫기</button></p></dialog>
+<section class="how"><div class="in">
+ <h2>ZIP 파일 받는 법</h2>
+ <ol>
+  <li><b>계정 센터 열기</b>인스타그램 프로필 메뉴에서 계정 센터 → 내 정보 및 권한 → 내 정보 내보내기로 들어가요.</li>
+  <li><b>기기로 내보내기</b>내보내기를 만들고 내 프로필을 고른 뒤 기기로 받기를 선택해요.</li>
+  <li><b>형식은 JSON</b>기간은 전체로 두고, 형식을 꼭 JSON으로 바꿔요. HTML은 읽을 수 없어요.</li>
+  <li><b>여기에 넣기</b>준비됐다는 알림이 오면 내려받아 압축을 풀지 말고 그대로 넣어요.</li>
+ </ol>
+ <p class="note">좋아요, 댓글, 저장, 게시물, 릴스, 스토리의 기록만 읽어요. ZIP에 DM이 들어 있어도 열지 않아요. 앱 버전에 따라 메뉴 이름은 조금 다를 수 있어요.</p>
+</div></section>
+<footer><div class="in">인스타그램 또는 Meta와 관련 없는 개인 제작 서비스예요.</div></footer>
+<dialog id="dlg"><p style="margin:0 0 10px">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img id="shot" alt="저장할 카드"><p style="margin:12px 0 0"><button id="close">닫기</button></p></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),RED='#c9211b',INK='#17181c',BLUE='#1b3f9c',PAPER='#fbfaf6',MUTE='#6a6860',PALE='#e6e3d9';
+const nf=n=>Math.round(n).toLocaleString('ko-KR'),pad=n=>String(n).padStart(2,'0');
+const DOW=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+const hourName=h=>(h<6?'새벽 ':h<12?'오전 ':h<18?'오후 ':'밤 ')+(h===0?12:h>12?h-12:h)+'시';
+
+/* ---------- 1. ZIP 읽기: 목차만 먼저 읽고 필요한 JSON만 꺼내므로 사진이 든 큰 파일도 메모리에 안 올림 ---------- */
+async function zipEntries(f){
+  const tailAt=Math.max(0,f.size-65600),t=new DataView(await f.slice(tailAt).arrayBuffer());
+  let p=t.byteLength-22;while(p>=0&&t.getUint32(p,true)!==0x06054b50)p--;
+  if(p<0)throw Error('ZIP 파일이 아니거나 다운로드가 덜 끝난 파일이에요.');
+  let size=t.getUint32(p+12,true),off=t.getUint32(p+16,true);
+  if(off===0xffffffff||size===0xffffffff){
+    const at=Number(t.getBigUint64(p-20+8,true)),z=new DataView(await f.slice(at,at+56).arrayBuffer());
+    size=Number(z.getBigUint64(40,true));off=Number(z.getBigUint64(48,true));
+  }
+  const b=await f.slice(off,off+size).arrayBuffer(),d=new DataView(b),out=[];
+  for(let i=0;i+46<=d.byteLength&&d.getUint32(i,true)===0x02014b50;){
+    const n=d.getUint16(i+28,true),x=d.getUint16(i+30,true),c=d.getUint16(i+32,true);
+    const e={name:new TextDecoder().decode(new Uint8Array(b,i+46,n)),method:d.getUint16(i+10,true),csize:d.getUint32(i+20,true),at:d.getUint32(i+42,true)};
+    const usize=d.getUint32(i+24,true);
+    for(let q=i+46+n,end=q+x;q+4<=end;){const id=d.getUint16(q,true),l=d.getUint16(q+2,true);
+      if(id===1){let k=q+4;if(usize===0xffffffff)k+=8;if(e.csize===0xffffffff){e.csize=Number(d.getBigUint64(k,true));k+=8}if(e.at===0xffffffff)e.at=Number(d.getBigUint64(k,true))}
+      q+=4+l}
+    out.push(e);i+=46+n+x+c;
+  }
+  return out;
+}
+async function zipText(f,e){
+  const h=new DataView(await f.slice(e.at,e.at+30).arrayBuffer()),s=e.at+30+h.getUint16(26,true)+h.getUint16(28,true),raw=f.slice(s,s+e.csize);
+  if(e.method===0)return raw.text();
+  return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
+
+/* ---------- 2. 인스타 JSON → {t:초, k:종류, u:계정} ---------- */
+const KINDS=[[/^liked_posts(_\d+)?\.json$/,'like'],[/^liked_comments(_\d+)?\.json$/,'clike'],[/^(post_comments|reels_comments)(_\d+)?\.json$/,'comment'],[/^saved_posts(_\d+)?\.json$/,'save'],[/^(posts|reels)(_\d+)?\.json$/,'post'],[/^stories(_\d+)?\.json$/,'story']];
+const base=n=>n.split('/').pop(),kindOf=n=>KINDS.find(k=>k[0].test(base(n)))?.[1];
+function fix(s){ // Meta는 UTF-8 바이트를 한 글자씩 적어 한글이 깨짐
+  if(typeof s!=='string'||!/[\x80-\xff]/.test(s)||/[^\x00-\xff]/.test(s))return s;
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{return s}
+}
+const RECORD=['timestamp','creation_timestamp','string_list_data','string_map_data','label_values','media'];
+function records(j){
+  if(Array.isArray(j))return j;
+  if(!j||typeof j!=='object')return[];
+  if(RECORD.some(k=>k in j))return[j];
+  return Object.values(j).filter(Array.isArray).flat();
+}
+function when(r){
+  const c=[r.timestamp,r.creation_timestamp,...(r.string_list_data||[]).map(x=>x.timestamp),...Object.values(r.string_map_data||{}).map(x=>x?.timestamp),...(r.media||[]).map(x=>x.creation_timestamp),...(r.label_values||[]).map(x=>x.timestamp_value)];
+  let t=c.map(Number).find(x=>x>0);if(!t)return 0;if(t>1e11)t/=1000;
+  return t>1.2e9&&t<4e9?t:0;
+}
+function who(r){
+  if(r.title)return fix(r.title);
+  let named='',loose='';
+  const walk=(a,deep)=>{for(const x of a||[]){if(!x)continue;const v=fix(x.value);
+    if(typeof v==='string'){if(/user ?name|사용자 ?이름/i.test(fix(x.label)||''))named=v;else if(deep&&/^(?=.*[a-z])[a-z0-9._]{2,30}$/.test(v))loose=v}
+    if(Array.isArray(x.dict))walk(x.dict,true);if(Array.isArray(x.vec))walk(x.vec,true)}};
+  walk(r.label_values,false);return named||loose;
+}
+function parse(name,text){
+  const k=kindOf(name),out=[];
+  for(const r of records(JSON.parse(text))){if(!r||typeof r!=='object')continue;const t=when(r);if(t)out.push({t,k,u:k==='like'?who(r):''})}
+  return out;
+}
+async function load(files){
+  const ev=[];let html=false,bad=0;
+  for(const f of files){
+    if(/\.json$/i.test(f.name)){if(kindOf(f.name))try{ev.push(...parse(f.name,await f.text()))}catch{bad++}continue}
+    const es=await zipEntries(f);html=html||es.some(e=>/liked_posts\.html$/.test(e.name));
+    for(const e of es)if(kindOf(e.name))try{ev.push(...parse(e.name,await zipText(f,e)))}catch{bad++}
+  }
+  if(!ev.length)throw Error(html?'HTML 형식 파일이에요. 인스타그램에서 JSON 형식으로 다시 요청해 주세요.':'읽을 수 있는 활동 기록을 찾지 못했어요. JSON 형식인지, 좋아요 항목이 포함됐는지 확인해 주세요.');
+  return{ev,bad};
+}
+
+/* ---------- 3. 집계 ---------- */
+const TYPES={
+ 'night':["새벽 3시 망령","내일의 나한테 빚지고 사는 중"],
+ 'save':["저장만 하는 빌런","저장 폴더가 쓰레기통이랑 다를 게 없음"],
+ 'talk':["댓글창 지박령","아무도 안 물어봤는데 일단 등판"],
+ 'maker':["스토리 폭격기","아무도 안 궁금한 점심 생중계 중"],
+ 'fan':["외길 고인물","걔는 너 모름"],
+ 'weekend':["주말 폐인","약속 없는 거 스토리 조회로 다 티 남"],
+ 'heart':["좋아요 자판기","네 하트는 이제 아무 가치가 없음"]};
+// [기본 점수, 첫 줄, 둘째 줄] — 문구만 고치려면 여기만 바꾸면 됨
+const DUO={
+ 'night-night':[88,"둘 다 인생 조졌는데","같이 조져서 외롭진 않음"],
+ 'night-save':[21,"새벽 3시에 릴스 7개 보냄","읽씹하고 저장만 함. 인성 뭐냐"],
+ 'night-talk':[85,"새벽 3시에 댓글로 티키타카","둘 다 현생에 친구 없지?"],
+ 'night-maker':[67,"스토리 1빠로 보고 아는 척 안 함","이쯤 되면 염탐이다"],
+ 'night-fan':[33,"하나는 잠을 버렸고","하나는 사회성을 버림"],
+ 'night-weekend':[7,"화요일에 보낸 거 토요일에 읽음","이 정도면 그냥 싫어하는 거임"],
+ 'night-heart':[59,"새벽 4시에 3년 전 사진 좋아요","실수라고 해라. 제발"],
+ 'save-save':[12,"\"여기 가자\"만 3년째","그냥 서로 만나기 싫은 거 아님?"],
+ 'save-talk':[38,"태그했더니 저장만 하고 튐","돈 없으면 없다고 말을 해"],
+ 'save-maker':[44,"맛집 정보만 쏙 빼먹음","친구가 아니라 무료 블로그 취급"],
+ 'save-fan':[29,"하나는 안 볼 걸 저장하고","하나는 못 만날 사람을 저장함"],
+ 'save-weekend':[9,"\"나중에 봄\" vs \"주말에 봄\"","둘 다 볼 생각 1도 없음"],
+ 'save-heart':[31,"하나는 안 읽고 저장","하나는 안 읽고 하트. 문맹 듀오"],
+ 'talk-talk':[92,"남의 게시물에서 둘이 떠듦","주인장: 니네 카톡 없냐?"],
+ 'talk-maker':[97,"관종이랑 관종 먹이 주는 애","환상의 콤비. 주변만 고통받음"],
+ 'talk-fan':[48,"물어본 적 없는 최애 얘기에","물어본 적 없는 댓글이 달림"],
+ 'talk-weekend':[24,"월요일에 태그, 토요일에 \"ㅋ\"","ㅋ 하나는 싸우자는 거지"],
+ 'talk-heart':[36,"정성껏 다섯 줄 썼더니 하트 띡","벽이랑 얘기해도 이거보단 나음"],
+ 'maker-maker':[51,"서로 자기 얘기만 하는 중","듣는 사람 0명인 라디오 두 개"],
+ 'maker-fan':[4,"스토리 30개 전부 넘김 당함","축하함. 숨김 처리된 지 오래임"],
+ 'maker-weekend':[17,"스토리 다 사라지고 나타나서","\"뭐 했어?\" 물어봄. 차단각"],
+ 'maker-heart':[90,"관심 구걸하면 바로 하트 적선함","수요와 공급이 완벽함"],
+ 'fan-fan':[72,"최애 같으면 의형제","다르면 지금 당장 계급장 떼"],
+ 'fan-weekend':[27,"주말마다 최애 브리핑 2시간","듣는 척하면서 릴스 보는 중"],
+ 'fan-heart':[19,"하나는 한 명만 죽어라 파고","하나는 보험 광고에도 하트 누름"],
+ 'weekend-weekend':[83,"주말에 약속 없는 애 두 명","근데 서로 만나자곤 안 함"],
+ 'weekend-heart':[41,"알림 99+ 뜨길래 인기 많은 줄","응, 전부 얘 혼자 누른 거"],
+ 'heart-heart':[62,"서로 하트만 천 번 누름","근데 이름은 기억하냐?"]};
+const ORDER=['night','save','talk','maker','fan','weekend','heart'];
+function match(a,b){const[x,y]=[a.type.id,b.type.id].sort((p,q)=>ORDER.indexOf(p)-ORDER.indexOf(q)),d=DUO[x+'-'+y];
+ return{n:Math.min(99,d[0]+(a.a[0]===b.a[0]?3:0)+(a.a[2]===b.a[2]?3:0)),l:[d[1],d[2]]}}
+function stats(all,year){
+  const s={year,n:0,k:{like:0,clike:0,comment:0,save:0,post:0,story:0},m:Array(12).fill(0),h:Array(24).fill(0),w:Array(7).fill(0),day:{}},u=new Map;let last=0;
+  for(const e of all){const d=new Date(e.t*1000);if(d.getFullYear()!==year)continue;
+    s.n++;s.k[e.k]++;s.m[d.getMonth()]++;s.h[d.getHours()]++;s.w[d.getDay()]++;
+    const q=d.getMonth()*100+d.getDate();s.day[q]=(s.day[q]||0)+1;last=Math.max(last,e.t);
+    if(e.k==='like'&&e.u)u.set(e.u,(u.get(e.u)||0)+1)}
+  const now=new Date,end=year===now.getFullYear()?now:new Date(year,11,31);
+  s.days=Math.round((new Date(end.getFullYear(),end.getMonth(),end.getDate())-new Date(year,0,1))/864e5)+1;
+  s.top=[...u].sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const mx=a=>a.indexOf(Math.max(...a));s.bm=mx(s.m);s.bh=mx(s.h);
+  const b=Object.entries(s.day).sort((a,b)=>b[1]-a[1])[0]||[0,0];s.best={mo:Math.floor(b[0]/100),d:b[0]%100||1,n:b[1]};
+  const n=s.n||1,pc=x=>Math.round(x*100)+'%',nt=s.h.slice(0,6).reduce((a,c)=>a+c,0)/n,sv=s.k.save/n,tk=s.k.comment/n,mk=(s.k.post+s.k.story)/n,we=(s.w[0]+s.w[6])/n,fn=s.k.like>=50?(s.top[0]?.[1]||0)/s.k.like:0;
+  const c=[['night',nt/.25,`활동의 ${pc(nt)}가 0시부터 6시 사이`],['save',sv/.2,`활동의 ${pc(sv)}가 저장`],['talk',tk/.15,`활동의 ${pc(tk)}가 댓글`],['maker',mk/.12,`활동의 ${pc(mk)}가 게시물과 스토리`],['fan',fn/.15,`좋아요의 ${pc(fn)}가 한 계정에`],['weekend',we/.42,`활동의 ${pc(we)}가 주말`]].sort((a,b)=>b[1]-a[1])[0];
+  s.type=c[1]>=1?{id:c[0],why:c[2]}:{id:'heart',why:`좋아요만 ${nf(s.k.like)}번`};
+  return s;
+}
+
+/* ---------- 4. 카드 그리기 (화면과 저장 이미지가 같은 캔버스) ---------- */
+const W=1080,H=1920,used=new Map;
+const HAN='"Black Han Sans","Noto Sans CJK KR",sans-serif',SANS='"IBM Plex Sans KR","Noto Sans KR","Noto Sans CJK KR",sans-serif';
+function pen(c){
+  const x=c.getContext('2d');
+  const T=(s,X,Y,size,{f=SANS,w=600,col=INK,al='left',max=0}={})=>{s=String(s);x.textAlign=al;x.fillStyle=col;const set=z=>x.font=(f===HAN?'400 ':w+' ')+z+'px '+f;set(size);
+    if(max){const m=x.measureText(s).width;if(m>max)set(size=Math.floor(size*max/m))}
+    const key=(f===HAN?'400 ':w+' ')+'40px '+f;used.set(key,(used.get(key)||'')+s);x.fillText(s,X,Y);return size};
+  const R=(X,Y,w,h,col)=>{x.fillStyle=col;x.fillRect(X,Y,w,h)};
+  const C=(X,Y,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
+  return{x,T,R,C};
+}
+function sheet(p,s,i,ink){
+  const{x,T,R,C}=p;R(0,0,W,H,PAPER);
+  R(0,0,W,150,ink);for(const X of[300,780]){C(X,75,26,'#0004');C(X,71,22,PAPER)}
+  x.fillStyle=PAPER;x.beginPath();x.moveTo(0,150);for(let X=0;X<=W;X+=20)x.lineTo(X,150+(X/20%2?9:0));x.lineTo(W,150);x.fill();
+  T(s.year+'년',80,262,46,{w:700,col:ink});T(`${i+1} / ${cards.length}`,W-80,262,42,{al:'right',col:MUTE});R(80,296,W-160,5,ink);
+  T('한 해 일력',80,H-76,38,{w:700,col:ink});if(quick||sample&&!inv)T(quick?'직접 고른 답':'예시 기록',W-80,H-76,34,{al:'right',col:MUTE});
+}
+const art={
+ night({x,C},X,Y){C(X,Y,190,BLUE);C(X+80,Y-55,160,PAPER);C(X+120,Y-20,15,RED);C(X+185,Y-120,10,BLUE);C(X+40,Y-110,9,BLUE)},
+ save({x},X,Y){for(const[o,c]of[[70,PALE],[0,BLUE]]){x.fillStyle=c;x.beginPath();x.moveTo(X-120+o,Y-190+o/3);x.lineTo(X+120+o,Y-190+o/3);x.lineTo(X+120+o,Y+190);x.lineTo(X+o,Y+90);x.lineTo(X-120+o,Y+190);x.fill()}},
+ talk({x,C},X,Y){x.fillStyle=BLUE;x.beginPath();x.roundRect(X-210,Y-160,420,260,60);x.fill();x.beginPath();x.moveTo(X-120,Y+80);x.lineTo(X-120,Y+190);x.lineTo(X-10,Y+80);x.fill();for(const o of[-100,0,100])C(X+o,Y-30,24,PAPER)},
+ maker({x,C},X,Y){x.fillStyle=BLUE;x.beginPath();x.roundRect(X-80,Y-180,160,90,20);x.fill();x.beginPath();x.roundRect(X-220,Y-130,440,300,40);x.fill();C(X,Y+20,112,PAPER);C(X,Y+20,76,RED);C(X+165,Y-80,18,PAPER)},
+ fan({C},X,Y){C(X,Y,190,BLUE);C(X,Y,140,PAPER);C(X,Y,92,BLUE);C(X,Y,44,RED)},
+ weekend({x,R,C},X,Y){for(let i=0;i<7;i++)R(X-225+i*66,Y+(i>4?-170:60),50,i>4?340:110,i===5?BLUE:i===6?RED:PALE)},
+ heart({x},X,Y){x.fillStyle=RED;x.beginPath();x.moveTo(X,Y+180);x.bezierCurveTo(X-330,Y-40,X-170,Y-260,X,Y-90);x.bezierCurveTo(X+170,Y-260,X+330,Y-40,X,Y+180);x.fill()}};
+const name=(u,i)=>$('mask').checked?`비밀 계정 ${i+1}`:u;
+const CARDS=[
+ (p,s)=>{const{T,R}=p;T('올해 누른 좋아요',80,430,66,{w:700});
+  const str=nf(s.k.like);T(str,W/2,1010,str.length>5?470:560,{f:HAN,col:RED,al:'center',max:920});
+  T('번',W-80,1140,90,{f:HAN,al:'right'});
+  T(`하루 평균 ${(s.k.like/s.days).toFixed(1)}번`,80,1310,60,{w:700});
+  [['댓글',s.k.comment],['저장',s.k.save],['게시물, 스토리',s.k.post+s.k.story]].forEach(([a,b],i)=>{const Y=1450+i*100;R(80,Y-66,W-160,2,PALE);T(a,80,Y,46,{w:400});T(nf(b)+'번',W-80,Y,50,{w:700,al:'right'})});
+  return`올해 누른 좋아요 ${str}번`},
+ (p,s)=>{const{T,R}=p;T('가장 많이 좋아한 계정',80,430,66,{w:700,max:920});
+  if(!s.top.length){T('좋아요한 계정을 찾지 못했어요',80,800,54,{max:920});return'좋아한 계정 기록 없음'}
+  s.top.forEach(([u,n],i)=>{const Y=590+i*232,b=i===0;T(name(u,i),80,Y+50,b?86:62,{f:HAN,col:b?RED:INK,max:660});T(nf(n)+'번',W-80,Y+50,b?64:50,{w:700,al:'right',col:b?RED:INK});R(80,Y+88,920,b?46:30,PALE);R(80,Y+88,920*n/s.top[0][1],b?46:30,b?RED:BLUE)});
+  return'가장 많이 좋아한 계정: '+s.top.map(([u,n],i)=>`${name(u,i)} ${n}번`).join(', ')},
+ (p,s)=>{const{T,R}=p;T('가장 활발했던 달',80,430,66,{w:700});T(s.bm+1+'월',80,820,400,{f:HAN,col:BLUE,max:920});
+  const mm=Math.max(...s.m,1);s.m.forEach((v,i)=>{const h=190*v/mm,X=80+i*77.5;R(X,1090-h,58,Math.max(h,4),i===s.bm?BLUE:PALE);T(i+1,X+29,1136,32,{al:'center',col:i===s.bm?BLUE:MUTE})});
+  T('가장 자주 들어온 시간',80,1290,54,{w:700});T(hourName(s.bh),W-80,1300,92,{f:HAN,col:RED,al:'right',max:380});
+  const hm=Math.max(...s.h,1);s.h.forEach((v,i)=>{const h=270*v/hm,X=80+i*38.6;R(X,1640-h,28,Math.max(h,4),i===s.bh?RED:PALE)});
+  [0,6,12,18].forEach(h=>T(h+'시',80+h*38.6,1692,32,{col:MUTE}));
+  return`가장 활발했던 달 ${s.bm+1}월, 시간 ${hourName(s.bh)}`},
+ (p,s)=>{const{T,R,x}=p,d=new Date(s.year,s.best.mo,s.best.d).getDay(),col=d===0?RED:d===6?BLUE:INK;
+  T('손가락이 제일 바빴던 날',80,430,66,{w:700,max:920});
+  T(s.best.mo+1+'월',80,580,96,{f:HAN,col});T(DOW[d],W-80,580,96,{f:HAN,col,al:'right'});
+  T(s.best.d,W/2,1080,600,{f:HAN,col,al:'center',max:900});
+  T(`하루에 ${nf(s.best.n)}번 활동했어요`,W/2,1220,64,{w:700,al:'center',max:920});
+  for(let m=0;m<12;m++){const Y=1300+m*36;T(m+1,122,Y+25,27,{al:'right',col:MUTE});const nd=new Date(s.year,m+1,0).getDate();
+   for(let k=1;k<=nd;k++){const v=s.day[m*100+k]||0,b=m===s.best.mo&&k===s.best.d;x.globalAlpha=v&&!b?.18+.72*Math.sqrt(v/s.best.n):1;R(144+(k-1)*27.7,Y,23,28,b?RED:v?BLUE:PALE);x.globalAlpha=1}}
+  return`가장 바빴던 날 ${s.best.mo+1}월 ${s.best.d}일 ${DOW[d]}, ${s.best.n}번`},
+ (p,s)=>{const{T}=p,[n,d]=TYPES[s.type.id];T('올해 나의 인스타 유형',80,430,66,{w:700,max:920});art[s.type.id](p,W/2,790);
+  T(n,W/2,1250,170,{f:HAN,col:RED,al:'center',max:920});T(d,W/2,1370,54,{al:'center',max:920});
+  p.R(80,1500,920,140,INK);T(s.type.why,W/2,1590,52,{w:700,col:'#fff',al:'center',max:860});return`나의 유형 ${n}. ${s.type.why}`},
+ (p,s)=>{const{T,R}=p;T(s.year,W/2,660,400,{f:HAN,col:RED,al:'center',max:920});
+  const L=[['누른 좋아요',nf(s.k.like)+'번'],['최애 계정',s.top[0]?name(s.top[0][0],0):'없음'],['활발했던 달',s.bm+1+'월'],['자주 온 시간',hourName(s.bh)],['최다 활동일',`${s.best.mo+1}월 ${s.best.d}일`]];
+  L.forEach(([a,b],i)=>{const Y=850+i*136;T(a,80,Y,48,{w:400});T(b,W-80,Y+6,74,{f:HAN,al:'right',max:560});R(80,Y+42,920,2,PALE)});
+  R(80,1530,920,210,BLUE);T('나의 유형',130,1652,46,{col:'#fff'});T(TYPES[s.type.id][0],950,1664,92,{f:HAN,col:'#fff',al:'right',max:560});
+  return`${s.year}년 요약. `+L.map(a=>a.join(' ')).join(', ')+`, 유형 ${TYPES[s.type.id][0]}`}];
+const INKS=[BLUE,INK];
+const pics=[];
+const QUICK={
+ photo:(p,s)=>{const{x,T}=p;T('올해 남긴 장면',80,430,66,{w:700});const n=pics.length,cols=n===4?2:1,rows=Math.ceil(n/cols),g=16,w=(920-g*(cols-1))/cols,h=(1240-g*(rows-1))/rows;
+  pics.forEach((b,i)=>{const X=80+(i%cols)*(w+g),Y=490+Math.floor(i/cols)*(h+g),k=Math.max(w/b.width,h/b.height),sw=w/k,sh=h/k;x.drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,X,Y,w,h)});return`올해의 사진 ${n}장`},
+ sum:(p,s)=>{const{T,R}=p;T(s.year,W/2,660,400,{f:HAN,col:RED,al:'center',max:920});
+  const L=[['자주 본 시간',s.a[0]],['많이 한 일',s.a[1]],['보는 습관',s.a[2]],['폼 미쳤던 달',s.a[3]]];if(s.fav)L.push(['최애 계정',$('mask').checked?'비밀 계정':s.fav]);
+  L.forEach(([a,b],i)=>{const Y=850+i*136;T(a,80,Y,48,{w:400});T(b,W-80,Y+6,74,{f:HAN,al:'right',max:560});R(80,Y+42,920,2,PALE)});
+  R(80,1530,920,210,BLUE);T('나의 유형',130,1652,46,{col:'#fff'});T(TYPES[s.type.id][0],950,1664,92,{f:HAN,col:'#fff',al:'right',max:560});
+  return`${s.year}년 요약. `+L.map(a=>a.join(' ')).join(', ')+`, 유형 ${TYPES[s.type.id][0]}`}};
+const invite=p=>{const{T,R,x}=p;T(inv.nick+' 등판. 너 나와',80,430,66,{w:700,max:920});x.save();x.translate(540,790);x.scale(1.15,1.15);art[inv.type.id](p,0,0);x.restore();
+ T(TYPES[inv.type.id][0],W/2,1180,150,{f:HAN,col:RED,al:'center',max:920});T('이런 애랑 친구인 너도 문제임',W/2,1300,54,{al:'center'});
+ R(80,1440,920,170,INK);T('얼마나 안 맞는지 까보기',W/2,1545,60,{w:700,col:'#fff',al:'center'});return`${inv.nick}의 궁합 신청. 유형 ${TYPES[inv.type.id][0]}`};
+const duo=p=>{const{T,R,x}=p,me=quick,M=match(inv,me);T('우리 인스타 궁합',80,430,66,{w:700});
+ [[inv,290],[me,790]].forEach(([k,X])=>{x.save();x.translate(X,690);x.scale(.82,.82);art[k.type.id](p,0,0);x.restore();T(k.nick,X,960,46,{al:'center',col:MUTE,max:440});T(TYPES[k.type.id][0],X,1040,76,{f:HAN,al:'center',max:440})});
+ T('×',540,720,110,{f:HAN,al:'center',col:RED});T(M.n+'점',W/2,1300,230,{f:HAN,al:'center',col:RED});M.l.forEach((l,i)=>T(l,W/2,1396+i*70,54,{w:700,al:'center',max:920}));
+ ['켜는 시간','하는 짓','스타일'].forEach((n,i)=>{const Y=1580+i*80;R(80,Y-56,920,2,PALE);T(inv.a[i],80,Y,44);T(n,W/2,Y,38,{w:400,al:'center',col:MUTE});T(me.a[i],W-80,Y,44,{al:'right'})});
+ return`${inv.nick}와 ${me.nick}의 궁합 ${M.n}점. ${M.l.join(' ')}`};
+const ASK=[['인스타 주로 언제 켬?',['아침','낮','저녁','새벽']],['제일 많이 한 짓은?',['좋아요','저장','댓글','올리기','눈팅']],['인스타에 얼마나 절여짐?',['매일 조금씩','주말에 몰아서','보는 계정만']],['올해 제일 폼 미쳤던 달은?',Array.from({length:12},(_,i)=>i+1+'월')]];
+function quickType([t,a,h]){
+  const id={저장:'save',댓글:'talk',올리기:'maker'}[a]||(t==='새벽'?'night':h==='주말에 몰아서'?'weekend':h==='보는 계정만'?'fan':'heart');
+  return{id,why:`${t}, ${a}, ${h}`};
+}
+
+/* ---------- 5. 예시 기록 ---------- */
+function demo(){
+  let q=20261231;const r=()=>(q=(q*16807)%2147483647)/2147483647,pick=a=>{let z=r()*a.reduce((x,y)=>x+y,0),i=0;while((z-=a[i])>0)i++;return i};
+  const names=['예시_동네커피','예시_고양이일기','예시_복싱클럽','예시_주말등산','예시_집밥기록','예시_필름사진','예시_빵지순례'],ev=[];
+  const hw=[9,10,7,4,1,1,1,2,4,3,2,2,5,4,2,2,2,3,4,4,5,6,8,9],mw=[7,6,8,9,8,10,12,11,8,10,14,9],kw=[74,9,4,8,1.5,3.5],ks=['like','clike','comment','save','post','story'];
+  const end=Date.UTC(2026,11,23)/1000;
+  while(ev.length<6200){const m=pick(mw),d=1+Math.floor(r()*new Date(2026,m+1,0).getDate()),t=new Date(2026,m,d,pick(hw),r()*60)/1000;if(t>end)continue;const k=ks[pick(kw)];ev.push({t,k,u:k==='like'?(r()<.4?names[pick([30,24,17,12,9,5,3])]:'예시_기타'+Math.floor(r()*400)):''})}
+  for(let i=0;i<150;i++)ev.push({t:new Date(2026,10,14,20+Math.floor(r()*4),r()*60)/1000,k:'like',u:names[pick([5,4,3,2,2,1,1])]});
+  return ev;
+}
+
+/* ---------- 6. 화면 ---------- */
+// 링크: #duo-<고른 답 번호>-<닉네임 UTF-8 hex>. 서버 없이 주소에만 담김
+const BASE=location.origin+location.pathname;
+const linkOf=q=>BASE+'#duo-'+q.a.map((v,i)=>ASK[i][1].indexOf(v).toString(16)).join('')+'-'+[...new TextEncoder().encode(q.nick)].map(b=>b.toString(16).padStart(2,'0')).join('');
+function readLink(){
+  const m=/^#duo-([0-9a-f]{4})-((?:[0-9a-f]{2}){1,40})$/.exec(location.hash);if(!m)return null;
+  const a=[...m[1]].map((c,i)=>ASK[i][1][parseInt(c,16)]);if(a.some(v=>!v))return null;
+  const nick=new TextDecoder().decode(Uint8Array.from(m[2].match(/../g),h=>parseInt(h,16))).replace(/\p{C}/gu,'').trim().slice(0,8)||'친구';
+  return{a,nick,type:quickType(a)};
+}
+let inv=null,sample=true,quick=null,events=demo(),cur=0,S,cards=CARDS,cv=[];
+const rail=$('rail');
+function deck(list){cards=list;cv=list.map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.setAttribute('role','img');return c});rail.replaceChildren(...cv);rail.scrollTo({left:0,behavior:'instant'});at()}
+function paint(){cards.forEach((f,i)=>{const p=pen(cv[i]);sheet(p,S,i,INKS[i%2]);cv[i].setAttribute('aria-label',f(p,S))})}
+async function draw(){
+  S=quick||stats(events,+$('year').value);used.clear();paint();
+  try{await Promise.all([...used].map(([f,t])=>document.fonts.load(f,[...new Set(t)].join(''))))}catch{}
+  paint();
+}
+function years(){
+  const c={};for(const e of events){const y=new Date(e.t*1000).getFullYear();c[y]=(c[y]||0)+1}
+  const ys=Object.keys(c).map(Number).sort((a,b)=>b-a);$('year').replaceChildren(...ys.map(y=>new Option(y+'년',y)));
+  $('year').value=ys.includes(2026)?2026:ys[0];
+}
+const say=t=>$('msg').textContent=t,go=i=>rail.scrollTo({left:i*rail.clientWidth});
+function at(){cur=Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/(rail.clientWidth||1))));$('pos').textContent=`${cur+1} / ${cards.length}`;$('prev').disabled=cur===0;$('next').disabled=cur===cards.length-1}
+async function take(fs){
+  fs=[...fs];if(!fs.length)return;say('기록을 읽는 중이에요.');
+  try{const{ev,bad}=await load(fs);events=ev;sample=false;quick=null;$('year').hidden=false;years();deck(CARDS);await draw();say(`${nf(ev.length)}개의 기록을 읽었어요.`+(bad?` 파일 ${bad}개는 읽지 못해 뺐어요.`:''))}
+  catch(e){say(e.message||'파일을 읽지 못했어요.')}
+}
+$('file').onchange=e=>{take(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');take(e.dataTransfer.files)};
+$('year').onchange=draw;$('mask').onchange=draw;rail.onscroll=at;
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+rail.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(cur+d)}};
+$('close').onclick=()=>$('dlg').close();
+$('save').onclick=()=>{const c=cv[cur],fn=`recap-${S.year}-${cur+1}.png`;c.toBlob(async b=>{
+  const show=()=>{$('shot').src=c.toDataURL('image/png');$('dlg').showModal()};
+  // 휴대폰은 공유 시트, 공유가 안 되는 인앱 브라우저(카톡, 인스타)는 길게 눌러 저장, PC는 다운로드
+  const f=new File([b],fn,{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches){if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}return show()}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})};
+let step=0,ans=[];
+function ask(){
+  const q=ASK[step];$('step').textContent=`${step+1} / 5`;$('q').textContent=q?q[0]:'거의 다 옴';$('opts').className='opts'+(step===3?' m':'');$('extra').hidden=!!q;
+  $('opts').replaceChildren(...(q?q[1]:[]).map(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{ans[step++]=t;ask()};return b}));
+  $('back').textContent=step?'뒤로':'닫기';
+}
+$('quick').onclick=()=>{step=0;ans=[];ask();$('ask').showModal()};
+$('back').onclick=()=>{if(step){step--;ask()}else $('ask').close()};
+$('make').onclick=async()=>{
+  $('make').disabled=true;pics.splice(0).forEach(b=>b.close());let miss=0;
+  for(const f of[...$('pics').files].slice(0,4))try{pics.push(await createImageBitmap(f))}catch{miss++}
+  quick={year:2026,nick:$('nick').value.trim()||'익명',a:ans,fav:$('fav').value.trim(),type:quickType(ans)};$('year').hidden=true;
+  deck([...(inv?[duo]:[]),CARDS[4],...(pics.length?[QUICK.photo]:[]),QUICK.sum]);await draw();
+  $('make').disabled=false;$('ask').close();say((inv?'점수 나옴. 다음 희생자한테도 보내봐요.':'유형 나옴. 혼자 맞기 억울하면 친구도 끌고 와요.')+(miss?` 사진 ${miss}장은 열지 못했어요.`:''));
+  rail.scrollIntoView({block:'center'});
+};
+async function share(){
+  if(!quick)return $('quick').click();
+  const url=linkOf(quick),text=`나 인스타 유형 '${TYPES[quick.type.id][0]}' 나옴 ㅋㅋ 너랑 몇 점인지 까보자. 쫄리면 안 해도 됨`;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text,url})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);say('링크 복사됨. 친구한테 붙여넣으면 끝.')}
+  catch{$('link').value=text+'\n'+url;$('ldlg').showModal();$('link').select()}
+}
+$('share').onclick=share;$('lclose').onclick=()=>$('ldlg').close();
+function start(){
+  inv=readLink();quick=null;$('year').hidden=!!inv;$('quick').textContent=inv?'답하고 점수 까기':'바로 만들기';
+  years();deck(inv?[invite]:CARDS);draw();if(inv)say('로그인 없음. 질문 4개면 바로 점수 나옴.');
+}
+addEventListener('hashchange',start);start();
+}
+</script></body></html>
