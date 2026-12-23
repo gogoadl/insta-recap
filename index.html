@@ -106,8 +106,9 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
   <label class="up" id="drop"><b id="upt"></b><span id="ups"></span><input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed,.json,application/json" multiple><progress id="upbar" max="100" value="0" hidden></progress></label>
   <p id="zerr" role="alert"></p><p id="where" class="note"></p><p id="privacy" class="note"></p>
   <div class="stack"><button id="zget" class="dark"></button></div></div>
- <div id="zp2" hidden><ol><li id="route"></li><li id="step2"></li><li><span id="step3"></span><span id="keep"></span></li></ol>
-  <div class="stack"><a id="appopen" class="btn go" hidden></a><a id="webopen" class="btn soft" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer"></a><button id="later" class="soft"></button></div></div>
+ <div id="zp2" hidden><ol id="easy"><li id="easy1"></li><li id="easy2"></li><li class="get3"></li></ol>
+  <ol id="self" hidden><li id="route"></li><li id="step2"></li><li class="get3"></li></ol>
+  <div class="stack"><a id="webopen" class="btn go" target="_blank" rel="noopener noreferrer"></a><a id="appopen" class="btn go" hidden></a><div class="two"><button id="later" class="soft"></button><button id="byhand" class="soft"></button></div></div></div>
 </dialog>
 <dialog id="xdlg" aria-labelledby="xh"><div class="bar"><h2 id="xh"></h2><button id="xclose" class="soft"></button></div><div id="grid"></div><p id="pick" aria-live="polite"></p></dialog>
 <dialog id="ndlg" aria-labelledby="nickt"><label><span id="nickt"></span><input id="znick" maxlength="12" autocomplete="off"></label><p id="nnote" class="note"></p><button id="zgo" class="go"></button><button id="ncancel" class="plain"></button></dialog>
@@ -115,7 +116,7 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
 <dialog id="vdlg" aria-labelledby="video"><div id="clipbox"><video id="clip" playsinline muted loop autoplay controls></video><button id="sound" class="soft"></button></div><p id="vnote"></p><div class="stack"><button id="vshare" class="go"></button><div class="two"><button id="vsave" class="soft"></button><button id="vclose" class="soft"></button></div></div></dialog>
 <dialog id="sdlg" aria-labelledby="save"><img id="sheet4" alt=""><div class="stack"><button id="save4" class="go"></button><div class="two"><button id="save1" class="soft"></button><button id="sclose" class="soft"></button></div></div></dialog>
 <dialog id="dlg" aria-labelledby="dnote"><p id="dnote" class="note"></p><img id="shot" alt=""><button id="close" class="soft"></button></dialog>
-<script src="types.js?v=88e3560c"></script><script src="lang/ko.js?v=4df48c89"></script><script src="lang/en.js?v=78119b7b"></script><script src="lang/ja.js?v=85101b51"></script><script src="lang/zh.js?v=ad989f51"></script>
+<script src="types.js?v=88e3560c"></script><script src="lang/ko.js?v=1dfd72a8"></script><script src="lang/en.js?v=47556b1b"></script><script src="lang/ja.js?v=38caac12"></script><script src="lang/zh.js?v=e6ef46cc"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -482,14 +483,17 @@ async function take(fs){
   catch(e){openZip();if(!L.err[e.message])console.error(e);$('zerr').textContent=L.err[e.message]||L.err.read}
   busy=false;$('drop').classList.remove('busy');$('upbar').hidden=true;$('upt').textContent=L.ui.upt;$('ups').textContent=L.ui.ups;
 }
-const guide=on=>{$('zp1').hidden=on;$('zp2').hidden=!on;$('zh').textContent=on?L.howT:L.zipT;$('zclose').textContent=on?L.back:L.ui.zclose},openZip=()=>{guide(false);if(!$('zdlg').open){$('zerr').textContent='';$('zdlg').showModal()}};
+const byHand=on=>{$('easy').hidden=on;$('self').hidden=!on;$('webopen').hidden=on&&(ios||and);$('appopen').hidden=!(on&&(ios||and));$('byhand').textContent=on?L.easyback:L.byhand},guide=on=>{byHand(false);$('zp1').hidden=on;$('zp2').hidden=!on;$('zh').textContent=on?L.howT:L.zipT;$('zclose').textContent=on?L.back:L.ui.zclose},openZip=()=>{guide(false);if(!$('zdlg').open){$('zerr').textContent='';$('zdlg').showModal()}};
 $('zget').onclick=()=>{guide(true);play($('zp2'),'turn')};
-$('zipin').onclick=openZip;$('zclose').onclick=()=>$('zp2').hidden?$('zdlg').close():guide(false);
+$('byhand').onclick=()=>byHand($('self').hidden);$('zipin').onclick=openZip;$('zclose').onclick=()=>$('zp2').hidden?$('zdlg').close():guide(false);
 // 인스타 앱 열기. 안드로이드는 내보내기 주소를 앱에 직접 넘기고(앱이 못 받으면 웹으로), iOS 앱은 그 주소를 받지 않아 앱만 띄움
-const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua),web=$('webopen').href;
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua);
+// Meta 공식 딥링크: 형식, 기간, 화질을 미리 채움. 1월에는 지난해를 결산. 앱으로 열리면 설정이 빠질 수 있어 브라우저로 여는 버튼이 먼저
+const now=new Date(),recapYear=now.getFullYear()-(now.getMonth()?0:1),sec=y=>Math.floor(new Date(y,0,1)/1000),dyi='https://accountscenter.instagram.com/info_and_permissions/dyi/';
+$('webopen').href=dyi+'?'+new URLSearchParams({source:'external',account_type:1,format:'JSON',date_range:'CUSTOM',start:sec(recapYear),end:sec(recapYear+1)-1,quality:'LOW',locale_override:'en_US'});
  // 받는 길과, 파일 고르는 창에서 ZIP을 찾는 길
- const paths=()=>{$('route').innerHTML=L.route(ios||and);$('where').innerHTML=L.where[ios?'ios':and?'and':'pc']+L.where.name;$('keep').innerHTML=ios?L.keep:''};
- if(ios||and){$('appopen').hidden=false;$('appopen').href=and?web.replace('https:','intent:')+'#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(web)+';end':'instagram://app'}else $('webopen').className='btn go'
+ const paths=()=>{$('route').innerHTML=L.route(ios||and);$('easy1').innerHTML=L.easy1(recapYear);document.querySelectorAll('.get3').forEach(e=>e.innerHTML=L.step3+(ios?L.keep:''));$('where').innerHTML=L.where[ios?'ios':and?'and':'pc']+L.where.name;byHand(false)};
+ if(ios||and)$('appopen').href=and?dyi.replace('https:','intent:')+'#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(dyi)+';end':'instagram://app'
 $('zdlg').onclick=e=>{const b=$('zdlg').getBoundingClientRect();if(e.detail&&e.target===$('zdlg')&&(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right))$('zdlg').close()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';take(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files)});
