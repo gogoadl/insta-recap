@@ -1,5 +1,5 @@
 // 결과를 인스타 스토리용 세로 MP4(1080x1920)로 만든다. 전부 브라우저 안에서 처리하고 서버로 보내지 않는다.
-// 장면 길이는 모두 0.5초의 배수라 120BPM 음악을 붙이면 전환이 박자에 맞는다.
+// 길이는 언제나 20초. 장면이 대부분 1초 단위로 바뀌어 120BPM 음악을 붙이면 전환이 박자에 맞는다.
 import{Muxer,ArrayBufferTarget}from'./vendor/mp4-muxer.mjs';
 const W=1080,H=1920,FPS=30;
 const HAN='"Bagel Fat One",sans-serif',SANS='"Gowun Dodum",sans-serif',INK='#221c2b',RED='#d92655',BLUE='#2f7fc4',YEL='#ffe07a',PINK='#ff9db5',MINT='#9be3c1',LILAC='#cdb8ff';
@@ -27,33 +27,35 @@ function scene(c,d){
     const z=1.1+t*.12;x.drawImage(s,W/2-W*z/2,H/2-H*z/2,W*z,H*z);x.fillStyle='#221c2b66';x.fillRect(0,0,W,H);
     const one=(b,X,Y,mw,mh,r)=>{const k=Math.min(mw/b.width,mh/b.height),w=b.width*k,h=b.height*k;at(X+side*1200*(1-out(t/.28)),Y,1+t*.035,r+side*.35*(1-out(t/.35)),()=>{x.shadowColor='#0008';x.shadowBlur=40;x.fillStyle='#fff';x.fillRect(-w/2-22,-h/2-22,w+44,h+44);x.shadowColor='transparent';x.drawImage(b,-w/2,-h/2,w,h)})};
     if(b2){one(b,340,Y-90,560,760,-.07);if(t>.25)one(b2,740,Y+90,560,760,.07)}else one(b,W/2,Y,mw,mh,side*.035)};
-  const L=[],add=(len,draw)=>L.push({len,draw});
+  const L=[],add=(len,made,draw)=>L.push({len,draw:t=>draw(t*Math.max(1,made/len))}); // len: 영상에서의 길이, made: 장면을 짠 원래 길이. 짧으면 빨리 감고, 길면 끝에서 머묾
+  // 언제나 20초. 궁합이 들어가면 하트 범인과 출몰 시간을 뺌
+  const duo=!!d.duo;
 
   // 1. 훅
-  add(2,t=>{bg('dots',YEL,'#ffd24d',t);[[150,420,'heart',.15],[930,470,'night',.35],[140,1330,'reels',.65],[940,1380,'talk',.85],[540,1500,'lurk',1.05]].forEach(([X,Y,k,t0],i)=>pic(d.faces[k],X,Y+Math.sin(t*7+i)*16,300,pop(t,t0),Math.sin(t*5+i)*.12));
+  add(2,2,t=>{bg('dots',YEL,'#ffd24d',t);[[150,420,'heart',.15],[930,470,'night',.35],[140,1330,'reels',.65],[940,1380,'talk',.85],[540,1500,'lurk',1.05]].forEach(([X,Y,k,t0],i)=>pic(d.faces[k],X,Y+Math.sin(t*7+i)*16,300,pop(t,t0),Math.sin(t*5+i)*.12));
     word(d.year,W/2,640,360,{k:1+.8*(1-out(t/.2)),r:-.04});word(d.who,W/2,900,190,{col:RED,edge:'#fff',k:hit(t,.5),r:.03});slab('싹 다 까봄 ㄷㄷ',W/2,1130,120,{k:hit(t,1),r:-.05});if(t>1)flash(t-1)});
   // 친구 궁합
-  if(d.duo)add(4,t=>{const u=d.duo,g=out(t/.45),b=t<.45?0:Math.max(0,.16*(1-(t-.45)/.4));rays(PINK,'#ffb3c6',t);word('우리 궁합 까봄',W/2,400,110,{k:hit(t,0),edge:'#fff'});
+  if(duo)add(4,4,t=>{const u=d.duo,g=out(t/.45),b=t<.45?0:Math.max(0,.16*(1-(t-.45)/.4));rays(PINK,'#ffb3c6',t);word('우리 궁합 까봄',W/2,400,110,{k:hit(t,0),edge:'#fff'});
     [[-1,u.a],[1,u.b]].forEach(([s,p])=>{pic(p.img,W/2+s*(1000-770*g+b*500),720,470,1,s*b*2);if(t>.6)word(p.nick,W/2+s*240,985,58,{edge:'#fff',max:420})});
     if(t>.7)word(nf(u.n*out((t-.7)/.9))+'점',W/2,1190,320,{col:RED,edge:'#fff',k:t<1.6?1:1+.3*(1-out((t-1.6)/.25))});slab(u.lines[0],W/2,1430,64,{k:hit(t,2),r:-.02,f:SANS});slab(u.lines[1],W/2,1560,64,{k:hit(t,2.5),r:.015,f:SANS,bg:RED});if(t>1.6)flash(t-1.6)});
-  if(d.likes!=null)add(3,t=>{bg('dots',RED,'#e2446d',t);for(let i=0;i<16;i++){const Y=((rnd(i)*2300+t*(420+500*rnd(i+20)))%2300)-190;pic(d.faces.heart,rnd(i+50)*W,Y,130+130*rnd(i+70),1,Math.sin(t*3+i)*.3)}
+  add(3,3,t=>{bg('dots',RED,'#e2446d',t);for(let i=0;i<16;i++){const Y=((rnd(i)*2300+t*(420+500*rnd(i+20)))%2300)-190;pic(d.faces.heart,rnd(i+50)*W,Y,130+130*rnd(i+70),1,Math.sin(t*3+i)*.3)}
     word('올해 누른 좋아요',W/2,560,110,{edge:'#fff',k:hit(t,0)});const p=out(t/1.5),j=t<1.5?6:0;word(nf(d.likes*p),W/2+Math.sin(t*70)*j,930,520,{col:RED,edge:'#fff',k:t<1.5?.82+.18*p:1+.35*(1-out((t-1.5)/.25)),max:900});if(t>1.5)flash(t-1.5);slab(`하루에 ${d.avg}번꼴 ㅋㅋ`,W/2,1290,100,{k:hit(t,2),r:-.05})});
-  if(d.top?.length)add(2.5,t=>{bg('check',BLUE,'#3a8bd0',t);word('내 하트 털어간 범인',W/2,430,104,{edge:'#fff',k:hit(t,0)});
-    d.top.slice(0,3).forEach(([n,v,img],i)=>{const t0=[1.5,.8,.2][i];if(t<t0)return;const X=(i%2?-1:1)*1200*(1-out((t-t0)/.25)),h=i?170:330,Y=[790,1100,1310][i];at(W/2+X,Y,1,i%2?-.02:.02,()=>{x.fillStyle=i?'#fff':YEL;x.fillRect(-470,-h/2,940,h)});if(img)pic(img,W/2+X-(i?385:330),Y,i?124:230,1,i%2?-.02:.02);word(n,W/2+X+(i?-15:115),i?Y:Y-45,i?76:130,{max:i?500:620,r:i%2?-.02:.02,col:i?INK:RED});word(nf(v)+'번',i?W/2+X+360:W/2+X+115,i?Y:Y+95,i?54:72,{max:200+(i?0:300),r:i%2?-.02:.02})});if(t>1.5)flash(t-1.5)});
+  if(!duo)add(2,2.5,t=>{bg('check',BLUE,'#3a8bd0',t);word('내 하트 털어간 범인',W/2,430,104,{edge:'#fff',k:hit(t,0)});
+    if(!d.top.length)slab('아무도 없음 ㅋㅋ',W/2,900,130,{k:hit(t,.5),r:-.04});d.top.slice(0,3).forEach(([n,v,img],i)=>{const t0=[1.5,.8,.2][i];if(t<t0)return;const X=(i%2?-1:1)*1200*(1-out((t-t0)/.25)),h=i?170:330,Y=[790,1100,1310][i];at(W/2+X,Y,1,i%2?-.02:.02,()=>{x.fillStyle=i?'#fff':YEL;x.fillRect(-470,-h/2,940,h)});if(img)pic(img,W/2+X-(i?385:330),Y,i?124:230,1,i%2?-.02:.02);word(n,W/2+X+(i?-15:115),i?Y:Y-45,i?76:130,{max:i?500:620,r:i%2?-.02:.02,col:i?INK:RED});word(nf(v)+'번',i?W/2+X+360:W/2+X+115,i?Y:Y+95,i?54:72,{max:200+(i?0:300),r:i%2?-.02:.02})});if(t>1.5)flash(t-1.5)});
   // 반응 TOP 3는 3위부터, 시상식은 사진마다 한 장면
-  (d.best||[]).map((b,i)=>[b,i]).reverse().forEach(([b,i])=>add(i?1.5:2.5,t=>{const s=i%2?-1:1;if(b.img)print(b.img,null,t,s,840,860,960);else{rays(MINT,'#b4ecd3',t);pic(d.type.img,W/2,840,640,pop(t,0))}
+  (d.best||[]).map((b,i)=>[b,i]).reverse().forEach(([b,i],_,a)=>add(i?1:5-a.length,i?1.5:2.5,t=>{const s=i%2?-1:1;if(b.img)print(b.img,null,t,s,840,860,960);else{rays(MINT,'#b4ecd3',t);pic(d.type.img,W/2,840,640,pop(t,0))}
     word(i+1+'위',220,360,230,{col:i?INK:RED,edge:'#fff',k:hit(t,.15),r:-.12});slab('반응 '+nf(b.n*out(t/(i?.6:1))),W/2,1400,i?120:160,{k:pop(t,.1),r:-s*.03,bg:RED});slab(b.label,W/2,1560,56,{k:pop(t,.3),f:SANS,bg:'#fff',col:INK});if(!i&&t>1){paper(t-1);flash(t-1)}}));
-  (d.shots||[]).forEach((p,i)=>add(1.5,t=>{const s=i%2?-1:1;if(p.img)print(p.img,p.img2,t,s);else{bg('dots',[YEL,PINK,MINT,LILAC][i],'#ffffff55',t);at(W/2,850,p.k*1.5*pop(t,0)*(1+t*.06),p.r+Math.sin(t*8)*.05,()=>x.drawImage(d.type.img,-300,-300,600,600))}
+  (d.shots||[]).forEach((p,i,a)=>add(4/a.length,1.5,t=>{const s=i%2?-1:1;if(p.img)print(p.img,p.img2,t,s);else{bg('dots',[YEL,PINK,MINT,LILAC][i],'#ffffff55',t);at(W/2,850,p.k*1.5*pop(t,0)*(1+t*.06),p.r+Math.sin(t*8)*.05,()=>x.drawImage(d.type.img,-300,-300,600,600))}
     slab(p.a,W/2,1420,130,{k:hit(t,.25),r:-s*.04,bg:RED});slab(p.b,W/2,1565,56,{k:pop(t,.5),f:SANS,bg:'#fff',col:INK})}));
-  if(d.day)add(2.5,t=>{rays(MINT,'#b4ecd3',t);word('손가락 제일 혹사한 날',W/2,480,96,{edge:'#fff',k:hit(t,0)});word(d.day.date,W/2,880,330,{col:RED,edge:'#fff',k:hit(t,.5),r:-.04});slab(`하루에 ${nf(d.day.n*out((t-1)/.7))}번`,W/2,1230,140,{k:hit(t,1),r:.04})});
-  if(d.hour!=null)add(3,t=>{bg('check',LILAC,'#d8c8ff',t);word('주 출몰 시간',W/2,400,120,{edge:'#fff',k:hit(t,0)});const p=out(t/1.5),X=W/2,Y=840,a=(d.hour%12)/12*Math.PI*2+Math.PI*8*(1-p);
+  if(d.day)add(4,2.5,t=>{rays(MINT,'#b4ecd3',t);word('손가락 제일 혹사한 날',W/2,480,96,{edge:'#fff',k:hit(t,0)});word(d.day.date,W/2,880,330,{col:RED,edge:'#fff',k:hit(t,.5),r:-.04});slab(`하루에 ${nf(d.day.n*out((t-1)/.7))}번`,W/2,1230,140,{k:hit(t,1),r:.04})});
+  if(!duo)add(2,3,t=>{bg('check',LILAC,'#d8c8ff',t);word('주 출몰 시간',W/2,400,120,{edge:'#fff',k:hit(t,0)});const p=out(t/1.5),X=W/2,Y=840,a=(d.hour%12)/12*Math.PI*2+Math.PI*8*(1-p);
     at(X,Y,back(t/.4),0,()=>{x.fillStyle=INK;x.beginPath();x.arc(0,0,350,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(0,0,315,0,7);x.fill();for(let i=0;i<12;i++){x.save();x.rotate(i*Math.PI/6);x.fillStyle=INK;x.fillRect(-7,-295,14,i%3?26:52);x.restore()}for(const[r,l,w,c]of[[a*12,250,16,INK],[a,175,28,RED]]){x.save();x.rotate(r);x.fillStyle=c;x.beginPath();x.roundRect(-w/2,-l,w,l+20,w/2);x.fill();x.restore()}x.fillStyle=INK;x.beginPath();x.arc(0,0,26,0,7);x.fill()});
     word(d.hourName,W/2,1340,230,{col:RED,edge:'#fff',k:hit(t,1.5),r:-.03});if(t>1.5)flash(t-1.5);slab(`${d.month}월엔 그냥 여기 살았음`,W/2,1540,80,{k:hit(t,2),r:.02})});
   // 유형 공개: 캐릭터 슬롯이 돌다가 멈춤
-  add(5,t=>{const n=d.reel.length,SPIN=2;
+  add(5,5,t=>{const n=d.reel.length,SPIN=2;
     if(t<SPIN){bg('dots',INK,'#30283c',t);word('그래서 내 유형은',W/2,430,130,{col:'#fff',k:hit(t,0)});const pos=26*(1-(1-clamp(t/1.8))**3),s=560;x.save();x.beginPath();x.roundRect(W/2-340,560,680,760,50);x.fillStyle='#fff';x.fill();x.clip();for(let i=Math.floor(pos)-1;i<=pos+2;i++)pic(i>=26?i===26?d.type.img:d.reel[(i*7)%n]:d.reel[(i*7+7*n+3)%n],W/2,940+(pos-i)*620,s);x.restore();x.lineWidth=20;x.strokeStyle=YEL;x.beginPath();x.roundRect(W/2-340,560,680,760,50);x.stroke();word('두구두구두구'.slice(0,2*(1+Math.floor(t*4)%3)),W/2,1450,100,{col:YEL});return}
     const u=t-SPIN;rays(YEL,'#ffd24d',t,760);tape(d.type.name,300,-.05,t,INK,YEL);tape(d.type.name,1690,.04,-t+9,RED,'#fff');pic(d.type.img,W/2,760+Math.sin(u*6)*18,780,back(u/.4),Math.sin(u*4)*.05);paper(u,60);word(d.type.name,W/2,1240,230,{col:RED,edge:'#fff',k:hit(u,.3),r:-.03});slab(d.type.desc,W/2,1415,64,{k:hit(u,1),f:SANS});slab(d.type.why,W/2,1535,50,{k:pop(u,1.5),f:SANS,bg:'#fff',col:INK});flash(u)});
-  add(2.5,t=>{bg('check','#86c5ec','#79bae3',t);const h=1090,w=h*9/16;at(W/2,800-1500*(1-out(t/.45)),1,.05*Math.sin(t*3)-.03,()=>{x.shadowColor='#1d3f5a88';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(d.print,-w/2,-h/2,w,h)});word('너도 찍어봐 ㄱㄱ',W/2,1470,140,{col:RED,edge:'#fff',k:hit(t,1),r:-.03});slab(d.url,W/2,1610,46,{k:pop(t,1.4),f:SANS});flash(t)});
+  add(2,2.5,t=>{bg('check','#86c5ec','#79bae3',t);const h=1090,w=h*9/16;at(W/2,800-1500*(1-out(t/.45)),1,.05*Math.sin(t*3)-.03,()=>{x.shadowColor='#1d3f5a88';x.shadowBlur=40;x.shadowOffsetY=16;x.drawImage(d.print,-w/2,-h/2,w,h)});word('너도 찍어봐 ㄱㄱ',W/2,1470,140,{col:RED,edge:'#fff',k:hit(t,1),r:-.03});slab(d.url,W/2,1610,46,{k:pop(t,1.4),f:SANS});flash(t)});
 
   let T=0;for(const s of L){s.at=T;T+=s.len}
   const wipe=[p=>{x.moveTo(-600+2300*p,0);x.lineTo(-600,0);x.lineTo(-600,H);x.lineTo(-1100+2300*p,H)},p=>x.arc(W/2,860,1500*p,0,7),p=>x.rect(0,H*(1-p),W,H),p=>x.rect(W*(1-p),0,W,H)];

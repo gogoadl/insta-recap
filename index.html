@@ -101,9 +101,9 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
  <div class="bar"><h2 id="zh">인스타 ZIP 넣기</h2><button id="zclose" class="soft">닫기</button></div>
  <div id="zp1"><p id="inapp" hidden>다른 앱 안에서 열려 있어서 파일을 못 고를 수 있어요. 크롬이나 사파리로 열어 주세요. <a id="outside" href="#" hidden>브라우저로 열기</a></p>
   <label class="up" id="drop"><b id="upt">ZIP 파일 고르기</b><span id="ups">압축 풀지 말고 그대로, 여러 개면 한 번에</span><input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed,.json,application/json" multiple><progress id="upbar" max="100" value="0" aria-label="ZIP 읽기 진행률" hidden></progress></label>
-  <p id="zerr" role="alert"></p><p class="note">기록과 사진은 이 브라우저 안에서만 보고, DM은 열지 않아요.</p>
+  <p id="zerr" role="alert"></p><p id="where" class="note"></p><p class="note">기록과 사진은 이 브라우저 안에서만 보고, DM은 열지 않아요.</p>
   <div class="stack"><button id="zget" class="dark">ZIP 아직 없음</button></div></div>
- <div id="zp2" hidden><ol><li id="route"></li><li><b>내보내기 만들기</b> → <b>기기로 내보내기</b>를 누르고, 형식은 꼭 <b>JSON</b>, 기간은 <b>전체</b>로 골라요. 게시물 정보를 빼지 않아야 사진 컷이 나와요.</li><li>준비 알림이 오면 <b>4일 안에</b> 내려받아 여기에 넣어요. 바로 안 올 수도 있어요.</li></ol>
+ <div id="zp2" hidden><ol><li id="route"></li><li><b>내보내기 만들기</b> → <b>기기로 내보내기</b>를 누르고, 형식은 꼭 <b>JSON</b>, 기간은 <b>전체</b>로 골라요. 게시물 정보를 빼지 않아야 사진 컷이 나와요.</li><li>준비 알림이 오면 <b>4일 안에</b> 내려받아 여기에 넣어요.<span id="keep"></span></li></ol>
   <div class="stack"><a id="appopen" class="btn go" hidden>인스타 앱 열기</a><a id="webopen" class="btn soft" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">웹에서 내보내기 페이지 열기</a><button id="later" class="soft">돌아올 링크 보내두기</button></div></div>
 </dialog>
 <dialog id="xdlg" aria-labelledby="xh"><div class="bar"><h2 id="xh">이 중에 너 있음 ㅋㅋ</h2><button id="xclose" class="soft">닫기</button></div><div id="grid"></div><p id="pick" aria-live="polite"></p></dialog>
@@ -280,8 +280,34 @@ function award(list,ups=[]){
 const tones=list=>Array.from({length:12},(_,m)=>{const a=list.filter(s=>new Date(s.t*1000).getMonth()===m);return a.length?'rgb('+[0,1,2].map(j=>Math.round(a.reduce((n,s)=>n+s.f.c[j],0)/a.length))+')':''});
 let tone=[],best=[],spare=false;
 // 사진은 그대로, 영상은 앞부분 한 장면을 꺼냄
+// 아이폰은 누르지 않은 동영상을 미리 불러오지 않아 <video>로는 장면을 못 뽑을 수 있음. MP4에서 키프레임 하나를 직접 꺼내 디코딩
+async function keyframe(b){
+  const u32=(d,p)=>d.getUint32(p),kids=(d,p,end)=>{const o={};while(p+8<=end){const n=u32(d,p),k=String.fromCharCode(...new Uint8Array(d.buffer,p+4,4));if(n<8)break;(o[k]??=[]).push([p+8,Math.min(end,p+n)]);p+=n}return o};
+  let at=0,moov;
+  while(at+16<=b.size){const h=new DataView(await b.slice(at,at+16).arrayBuffer());let n=u32(h,0);if(n===1)n=u32(h,8)*2**32+u32(h,12);else if(!n)n=b.size-at;if(n<8)break;if(u32(h,4)===0x6d6f6f76){moov=new DataView(await b.slice(at+8,at+n).arrayBuffer());break}at+=n}
+  if(!moov)throw Error('no moov');
+  const d=moov;
+  for(const t of kids(d,0,d.byteLength).trak||[]){
+    const mdia=kids(d,...kids(d,...t).mdia[0]),tb=kids(d,...kids(d,...mdia.minf[0]).stbl[0]),sd=tb.stsd[0][0]+8,type=String.fromCharCode(...new Uint8Array(d.buffer,sd+4,4));
+    if(!/^avc[13]$/.test(type))continue;
+    const[a,z]=kids(d,sd+86,sd+u32(d,sd)).avcC[0],desc=new Uint8Array(d.buffer.slice(a,z)),codec=type+'.'+[...desc.slice(1,4)].map(n=>n.toString(16).padStart(2,'0')).join('');
+    const sz=tb.stsz[0][0],size=i=>u32(d,sz+4)||u32(d,sz+12+i*4),sc=tb.stsc[0][0],co=(tb.stco||tb.co64)[0][0],wide=!tb.stco,ss=tb.stss?.[0][0];
+    const place=i=>{let first=0;for(let e=0,n=u32(d,sc+4);e<n;e++){const c=u32(d,sc+8+e*12),per=u32(d,sc+12+e*12),next=e+1<n?u32(d,sc+20+e*12):u32(d,co+4)+1,all=(next-c)*per;if(i<first+all){const k=Math.floor((i-first)/per),q=c-1+k;let p=wide?u32(d,co+8+q*8)*2**32+u32(d,co+12+q*8):u32(d,co+8+q*4);for(let j=first+k*per;j<i;j++)p+=size(j);return p}first+=all}throw Error('no sample')};
+    // 첫 장면이 까맣게 시작하는 영상이 있어 앞쪽 키프레임 셋까지 봄
+    const keys=ss?Array.from({length:Math.min(3,u32(d,ss+4))},(_,i)=>u32(d,ss+8+i*4)-1):[0];let img;
+    for(const i of keys){
+      const p=place(i),data=await b.slice(p,p+size(i)).arrayBuffer();
+      const f=await new Promise((ok,no)=>{const v=new VideoDecoder({output:ok,error:no});v.configure({codec,description:desc});v.decode(new EncodedVideoChunk({type:'key',timestamp:0,data}));v.flush().then(()=>{v.close();no(Error('no frame'))},no)});
+      try{img=await createImageBitmap(f)}finally{f.close()}
+      const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(img,0,0,8,8);if(x.getImageData(0,0,8,8).data.reduce((n,q,j)=>j%4<3?n+q:n,0)/192>20)break;
+    }
+    return img;
+  }
+  throw Error('no h264');
+}
 async function frame(s){
   const b=await zipBlob(s.z,s.e);if(!b.type.startsWith('video'))return createImageBitmap(b);
+  if('VideoDecoder'in window)try{return await keyframe(b)}catch(e){console.warn('키프레임 실패, <video>로 시도',e)}
   const v=document.createElement('video');v.muted=v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(b);
   try{const wait=n=>new Promise((ok,no)=>{v.addEventListener(n,ok,{once:true});v.onerror=no;setTimeout(no,6000)});await wait('loadeddata');const w=wait('seeked');v.currentTime=Math.min(.5,v.duration/2||0);await w;return await createImageBitmap(v)}finally{URL.revokeObjectURL(v.src)}
 }
@@ -448,6 +474,9 @@ $('zipin').onclick=openZip;$('zclose').onclick=()=>$('zp2').hidden?$('zdlg').clo
 // 인스타 앱 열기. 안드로이드는 내보내기 주소를 앱에 직접 넘기고(앱이 못 받으면 웹으로), iOS 앱은 그 주소를 받지 않아 앱만 띄움
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua),web=$('webopen').href;
  $('route').innerHTML=(ios||and?'인스타 앱에서 프로필 → 오른쪽 위 메뉴 → ':'인스타 웹에서 더 보기 → 설정 → ')+'<b>계정 센터</b>(또는 Meta 계정) → <b>내 정보 및 권한</b> → <b>내 정보 내보내기</b>';
+ // 파일 고르는 창에서 ZIP을 찾는 길
+ $('where').innerHTML=(ios?'고르는 창 아래 <b>최근 항목</b>에 있어요. 없으면 <b>둘러보기 → 다운로드</b>.':and?'고르는 창 왼쪽 위 메뉴에서 <b>다운로드</b>를 눌러요.':'보통 <b>다운로드</b> 폴더에 있어요.')+' 이름이 <b>instagram-</b>으로 시작해요.';
+ if(ios)$('keep').innerHTML=' 저장은 <b>파일에 저장 → 다운로드</b>.';
  if(ios||and){$('appopen').hidden=false;$('appopen').href=and?web.replace('https:','intent:')+'#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(web)+';end':'instagram://app'}else $('webopen').className='btn go'}
 $('zdlg').onclick=e=>{const b=$('zdlg').getBoundingClientRect();if(e.detail&&e.target===$('zdlg')&&(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right))$('zdlg').close()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';take(f)};
@@ -504,7 +533,7 @@ $('video').onclick=async()=>{
   if(sample)return openZip();
   const b=$('video'),label=b.textContent;b.disabled=true;b.textContent='제작 0%';
   try{
-    const{makeVideo}=await import('./video.mjs?v=5e1abaf1');await picsReady;const v=await makeVideo(story(),p=>b.textContent=`제작 ${Math.round(p*100)}%`);
+    const{makeVideo}=await import('./video.mjs?v=9d19004d');await picsReady;const v=await makeVideo(story(),p=>b.textContent=`제작 ${Math.round(p*100)}%`);
     clip=new File([v],`instanecut-${S.year}.mp4`,{type:'video/mp4'});$('clip').src=URL.createObjectURL(clip);
     const phone=matchMedia('(pointer:coarse)').matches,can=phone&&!!navigator.canShare?.({files:[clip]});$('vshare').hidden=!can;
     $('vnote').textContent=can?'공유 창에서 인스타 → 스토리 ㄱㄱ. 120BPM 노래를 붙이면 전환이 박자에 딱 맞아요.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
