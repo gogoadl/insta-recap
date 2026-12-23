@@ -56,6 +56,12 @@ python3 -m http.server 8000
 node tests/types.test.js
 ```
 
+`types.js`나 `video.mjs`를 고쳤으면 푸시하기 전에 주소의 버전도 다시 써야 해요. 안 그러면 배포 직후 옛 파일과 섞여 오류가 날 수 있어요.
+
+```bash
+node tests/version.js --write
+```
+
 ## 배포
 
 `main`에 푸시하면 GitHub Pages에 자동으로 반영돼요.

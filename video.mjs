@@ -39,7 +39,7 @@ function scene(c,d){
   if(d.likes!=null)add(3,t=>{bg('dots',RED,'#e2446d',t);for(let i=0;i<16;i++){const Y=((rnd(i)*2300+t*(420+500*rnd(i+20)))%2300)-190;pic(d.faces.heart,rnd(i+50)*W,Y,130+130*rnd(i+70),1,Math.sin(t*3+i)*.3)}
     word('올해 누른 좋아요',W/2,560,110,{edge:'#fff',k:hit(t,0)});const p=out(t/1.5),j=t<1.5?6:0;word(nf(d.likes*p),W/2+Math.sin(t*70)*j,930,520,{col:RED,edge:'#fff',k:t<1.5?.82+.18*p:1+.35*(1-out((t-1.5)/.25)),max:900});if(t>1.5)flash(t-1.5);slab(`하루에 ${d.avg}번꼴 ㅋㅋ`,W/2,1290,100,{k:hit(t,2),r:-.05})});
   if(d.top?.length)add(2.5,t=>{bg('check',BLUE,'#3a8bd0',t);word('내 하트 털어간 범인',W/2,430,104,{edge:'#fff',k:hit(t,0)});
-    d.top.slice(0,3).forEach(([n,v],i)=>{const t0=[1.5,.8,.2][i];if(t<t0)return;const X=(i%2?-1:1)*1200*(1-out((t-t0)/.25)),h=i?170:330,Y=[790,1100,1310][i];at(W/2+X,Y,1,i%2?-.02:.02,()=>{x.fillStyle=i?'#fff':YEL;x.fillRect(-470,-h/2,940,h)});word(n,W/2+X,i?Y:Y-45,i?80:150,{max:i?560:860,r:i%2?-.02:.02,col:i?INK:RED});word(nf(v)+'번',i?W/2+X+360:W/2+X,i?Y:Y+95,i?54:72,{max:200+(i?0:300),r:i%2?-.02:.02})});if(t>1.5)flash(t-1.5)});
+    d.top.slice(0,3).forEach(([n,v,img],i)=>{const t0=[1.5,.8,.2][i];if(t<t0)return;const X=(i%2?-1:1)*1200*(1-out((t-t0)/.25)),h=i?170:330,Y=[790,1100,1310][i];at(W/2+X,Y,1,i%2?-.02:.02,()=>{x.fillStyle=i?'#fff':YEL;x.fillRect(-470,-h/2,940,h)});if(img)pic(img,W/2+X-(i?385:330),Y,i?124:230,1,i%2?-.02:.02);word(n,W/2+X+(i?-15:115),i?Y:Y-45,i?76:130,{max:i?500:620,r:i%2?-.02:.02,col:i?INK:RED});word(nf(v)+'번',i?W/2+X+360:W/2+X+115,i?Y:Y+95,i?54:72,{max:200+(i?0:300),r:i%2?-.02:.02})});if(t>1.5)flash(t-1.5)});
   // 반응 TOP 3는 3위부터, 시상식은 사진마다 한 장면
   (d.best||[]).map((b,i)=>[b,i]).reverse().forEach(([b,i])=>add(i?1.5:2.5,t=>{const s=i%2?-1:1;if(b.img)print(b.img,null,t,s,840,860,960);else{rays(MINT,'#b4ecd3',t);pic(d.type.img,W/2,840,640,pop(t,0))}
     word(i+1+'위',220,360,230,{col:i?INK:RED,edge:'#fff',k:hit(t,.15),r:-.12});slab('반응 '+nf(b.n*out(t/(i?.6:1))),W/2,1400,i?120:160,{k:pop(t,.1),r:-s*.03,bg:RED});slab(b.label,W/2,1560,56,{k:pop(t,.3),f:SANS,bg:'#fff',col:INK});if(!i&&t>1){paper(t-1);flash(t-1)}}));
@@ -63,31 +63,36 @@ function scene(c,d){
   }};
 }
 const texts=o=>typeof o==='string'?o:typeof o==='number'?nf(o):Array.isArray(o)||o?.constructor===Object?Object.values(o).map(texts).join(''):'';
-async function codec(){
-  if(!('VideoEncoder'in window))return null;
-  for(const codec of['avc1.640028','avc1.4d0028','avc1.42e028']){const c={codec,width:W,height:H,bitrate:8e6,framerate:FPS,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch{}}
+// 기기가 못 버티면 해상도를 낮추고, 그래도 안 되면 소프트웨어 인코더로 다시 시도
+const TRIES=[[1080,1920,8e6,['avc1.640028','avc1.4d0028','avc1.42e028'],'no-preference'],[720,1280,4e6,['avc1.64001f','avc1.4d001f','avc1.42e01f'],'no-preference'],[720,1280,4e6,['avc1.42e01f'],'prefer-software']];
+async function config([width,height,bitrate,codecs,hardwareAcceleration]){
+  for(const codec of codecs){const c={codec,width,height,bitrate,framerate:FPS,hardwareAcceleration,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch{}}
   return null;
+}
+async function encode(cfg,c,s,progress){
+  const n=Math.round(s.length*FPS),{width,height}=cfg;let src=c,g=null;
+  if(width!==W){src=document.createElement('canvas');src.width=width;src.height=height;g=src.getContext('2d',{alpha:false})}
+  const m=new Muxer({target:new ArrayBufferTarget,video:{codec:'avc',width,height,frameRate:FPS},fastStart:'in-memory'});let err;
+  const e=new VideoEncoder({output:(k,meta)=>m.addVideoChunk(k,meta),error:x=>err=x}),stuck=()=>Error('encoder stalled');
+  try{
+    e.configure(cfg);
+    for(let i=0;i<n;i++){
+      if(err)throw err;
+      s.draw(i/FPS);g?.drawImage(c,0,0,width,height);const f=new VideoFrame(src,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});try{e.encode(f,{keyFrame:i%(FPS*2)===0})}finally{f.close()}
+      if(i%5===0){progress(i/n);await new Promise(r=>setTimeout(r))}
+      for(const t0=performance.now();e.encodeQueueSize>8&&!err;){if(performance.now()-t0>12000)throw stuck();await new Promise(r=>setTimeout(r,4))}
+    }
+    await Promise.race([e.flush(),new Promise((_,no)=>setTimeout(()=>no(stuck()),20000))]);if(err)throw err;m.finalize();return new Blob([m.target.buffer],{type:'video/mp4'});
+  }finally{if(e.state!=='closed')e.close()}
 }
 export async function makeVideo(opt,progress){
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const all=[...new Set(texts(opt)+scene.toString()+'0123456789,.')].join('');
   await Promise.all([document.fonts.load('40px '+HAN,all),document.fonts.load('40px '+SANS,all)]).catch(()=>{}); // 화면에 나올 글자를 미리 받아 둠
-  const s=scene(c,opt),n=Math.round(s.length*FPS),cfg=await codec();
-  if(cfg){
-    const m=new Muxer({target:new ArrayBufferTarget,video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory'});let err;
-    const e=new VideoEncoder({output:(k,meta)=>m.addVideoChunk(k,meta),error:x=>err=x});
-    try{
-      e.configure(cfg);
-      for(let i=0;i<n;i++){
-        if(err)throw err;
-        s.draw(i/FPS);const f=new VideoFrame(c,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});e.encode(f,{keyFrame:i%(FPS*2)===0});f.close();
-        if(i%5===0){progress(i/n);await new Promise(r=>setTimeout(r))}while(e.encodeQueueSize>8&&!err)await new Promise(r=>setTimeout(r,4));
-      }
-      await e.flush();if(err)throw err;m.finalize();return new Blob([m.target.buffer],{type:'video/mp4'});
-    }finally{if(e.state!=='closed')e.close()}
-  }
-  // WebCodecs가 없으면 실시간 녹화
-  if(!window.MediaRecorder?.isTypeSupported('video/mp4')||!c.captureStream)throw Error('이 브라우저에서는 영상을 만들 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.');
+  const s=scene(c,opt);let why;
+  if('VideoEncoder'in window)for(const t of TRIES){const cfg=await config(t);if(cfg)try{return await encode(cfg,c,s,progress)}catch(e){why=e;console.warn('영상 인코딩 재시도',cfg.width,e)}}
+  // WebCodecs가 없거나 다 실패하면 실시간 녹화
+  if(!window.MediaRecorder?.isTypeSupported('video/mp4')||!c.captureStream)throw why||Error('이 브라우저에서는 영상을 만들 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.');
   s.draw(0);const r=new MediaRecorder(c.captureStream(FPS),{mimeType:'video/mp4',videoBitsPerSecond:8e6}),parts=[];r.ondataavailable=x=>parts.push(x.data);
   const done=new Promise((ok,no)=>{r.onstop=ok;r.onerror=()=>no(Error('영상을 만들지 못했어요. 다시 눌러 주세요.'))});r.start();const t0=performance.now();
   await new Promise(ok=>{const f=()=>{const t=(performance.now()-t0)/1000;s.draw(Math.min(t,s.length-.01));progress(clamp(t/s.length));t<s.length?requestAnimationFrame(f):ok()};f()});
