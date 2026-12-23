@@ -33,7 +33,7 @@ button:disabled{opacity:.4;cursor:default}
 #rail::-webkit-scrollbar{display:none}
 #rail canvas{flex:0 0 100%;width:100%;aspect-ratio:9/16;scroll-snap-align:start;display:block}
 .nav,.row{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
-.row button{flex:1}#share{width:100%;margin-top:14px;background:var(--go);color:var(--gofg);min-height:56px}
+.row button{flex:1}#video{width:100%;margin-top:10px;background:var(--ink);color:#fff;min-height:56px;font-variant-numeric:tabular-nums}#video:disabled{opacity:1}#share{width:100%;margin-top:14px;background:var(--go);color:var(--gofg);min-height:56px}
 .chk{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--ink)}
 .side h2{font-size:clamp(32px,4.4vw,46px);margin-bottom:14px}.side p{max-width:32em}
 .pick{display:inline-flex;align-items:center;margin-top:24px;border:2px solid var(--ink);background:transparent}
@@ -51,6 +51,7 @@ dialog::backdrop{background:#0009}
 dialog button{width:100%;min-height:54px}#make,#lclose,#close{background:var(--go);color:var(--gofg)}#ask .plain{background:none;margin-top:8px}
 dialog label{display:block;font-weight:700;margin-bottom:16px}
 dialog label input,dialog textarea{display:block;width:100%;min-height:50px;margin-top:6px;padding:10px;border:2px solid #8a8792;border-radius:var(--r);background:#fff;color:var(--ink)}
+dialog video{display:block;width:auto;max-width:100%;height:min(42vh,560px);aspect-ratio:9/16;margin:auto;border-radius:10px;background:#221c2b}#vnote{margin:14px 0}#vdlg button+button{margin-top:8px}#vshare{background:var(--go);color:var(--gofg)}[hidden]{display:none!important}
 dialog img{width:100%;max-height:68vh;object-fit:contain;display:block}
 @media(max-width:780px){.cards .in{grid-template-columns:minmax(0,1fr)}.stage{width:min(100%,360px);margin:auto}.cards,.how{padding-block:52px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -75,7 +76,7 @@ dialog[open]{animation:pop .24s cubic-bezier(.2,1.3,.5,1)}@keyframes pop{from{sc
 </style></head><body><div id="flash"></div><header class="hero"><div class="in"><div><h1 id="title">네 번 고르면<br>내 인스타<br>유형 나옴</h1><p id="lead">질문 네 개, 로그인 없음. 다 고르면 친구한테 링크 보내서 둘이 몇 점인지도 까봐요.</p><button id="quick" class="go">바로 만들기</button></div>
 <div class="strips" aria-hidden="true"><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>한 해 일력</span></div><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>2026</span></div></div></div></header><section class="cards"><div class="in"><div class="stage"><div id="rail" tabindex="0" role="region" aria-label="결산 카드"></div>
 <div class="nav"><button id="prev">이전</button><span id="pos" aria-live="polite"></span><button id="next">다음</button></div>
-<button id="share">친구랑 궁합 보기</button><div class="row"><button id="save">이 카드 저장</button><select id="year" aria-label="연도"></select></div>
+<button id="share">친구랑 궁합 보기</button><button id="video">스토리용 영상 만들기</button><div class="row"><button id="save">이 카드 저장</button><select id="year" aria-label="연도"></select></div>
 <label class="chk"><input id="mask" type="checkbox">계정 이름 가리기</label></div>
 <div class="side"><h2>올해 기록도<br>카드로 뽑아요</h2><p>인스타그램에서 받은 ZIP을 넣으면 좋아요 수, 최애 계정, 제일 바빴던 날까지 진짜 기록으로 나와요. 사진과 ZIP은 이 브라우저 안에서만 읽고, 궁합 링크에는 닉네임과 고른 답만 담겨요.</p>
 <label class="pick" id="drop">ZIP으로 진짜 기록 보기<input id="file" type="file" accept=".zip,.json" multiple></label><p id="msg" role="status">지금 보이는 카드는 지어낸 예시 기록이에요.</p></div></div></section><section class="how"><div class="in">
@@ -97,6 +98,7 @@ dialog[open]{animation:pop .24s cubic-bezier(.2,1.3,.5,1)}@keyframes pop{from{sc
  <div id="extra" hidden><label>닉네임 (친구한테 보임)<input id="nick" maxlength="8" autocomplete="off"></label><label>최애 계정 (안 써도 돼요)<input id="fav" maxlength="30" autocomplete="off" autocapitalize="off"></label><label>올해의 사진 4장까지 (안 넣어도 돼요)<input id="pics" type="file" accept="image/*" multiple></label><button id="make">카드 만들기</button></div>
  <button id="back" class="plain">뒤로</button></dialog>
 <dialog id="ldlg"><p style="margin:0 0 10px">아래 글을 복사해서 친구한테 보내세요.</p><textarea id="link" readonly rows="5" aria-label="공유 글" style="width:100%;font-size:16px"></textarea><p style="margin:12px 0 0"><button id="lclose">닫기</button></p></dialog>
+<dialog id="vdlg" aria-label="스토리용 영상"><video id="clip" playsinline muted loop autoplay controls></video><p id="vnote"></p><button id="vshare">스토리에 공유</button><button id="vsave">영상 저장</button><button id="vclose">닫기</button></dialog>
 <dialog id="dlg"><p style="margin:0 0 10px">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img id="shot" alt="저장할 카드"><p style="margin:12px 0 0"><button id="close">닫기</button></p></dialog><script>
 {
 const $=i=>document.getElementById(i),RED='#d92655',INK='#221c2b',BLUE='#2f7fc4',PAPER='#ffffff',MUTE='#6b6475',PALE='#dcebf5';
@@ -259,6 +261,9 @@ const art={
 const face=(x,X,Y,k,c)=>{x.save();x.translate(X,Y);x.scale(k,k);x.fillStyle=x.strokeStyle=c;for(const e of[-42,42]){x.beginPath();x.ellipse(e,0,13,19,0,0,7);x.fill()}x.lineWidth=11;x.lineCap='round';x.beginPath();x.arc(0,14,26,.35,2.8);x.stroke();x.restore()};
 const FACES={night:[-104,72,.72],save:[0,-50,1.1],talk:[0,30,.9],maker:[0,14,.8],fan:[0,0,.8],weekend:[162,-40,.75],heart:[0,-10,1.25]};
 for(const k in FACES){const f=art[k];art[k]=(p,X,Y)=>{f(p,X,Y);const[a,b,s]=FACES[k];if(k==='talk'){p.R(X-140,Y-60,280,60,BLUE)}if(k==='fan')p.C(X,Y,92,RED);face(p.x,X+a,Y+b,s,k==='weekend'?INK:'#fff')}}
+// 3D 캐릭터 이미지. 못 불러오면 위의 도형 그림을 그대로 씀
+const PIC={},picsReady=Promise.all(Object.keys(art).map(async k=>{const i=new Image;i.src=`img/${k}.webp`;try{await i.decode();PIC[k]=i}catch{}}));
+for(const k in art){const f=art[k];art[k]=(p,X,Y)=>PIC[k]?p.x.drawImage(PIC[k],X-245,Y-245,490,490):f(p,X,Y)}
 const name=(u,i)=>$('mask').checked?`비밀 계정 ${i+1}`:u;
 const CARDS=[
  (p,s)=>{const{T,R}=p;T('올해 누른 좋아요',80,430,66,{w:700});
@@ -296,8 +301,9 @@ const CARDS=[
 const INKS=[BLUE,INK];
 const pics=[];
 const QUICK={
- photo:(p,s)=>{const{x,T}=p;T('올해 남긴 장면',80,430,66,{w:700});const n=pics.length,cols=n===4?2:1,rows=Math.ceil(n/cols),g=16,w=(920-g*(cols-1))/cols,h=(1240-g*(rows-1))/rows;
-  pics.forEach((b,i)=>{const X=80+(i%cols)*(w+g),Y=490+Math.floor(i/cols)*(h+g),k=Math.max(w/b.width,h/b.height),sw=w/k,sh=h/k;x.drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,X,Y,w,h)});return`올해의 사진 ${n}장`},
+ photo:(p,s)=>{const{x,T,R}=p,g=16,w=(920-g)/2,h=(1240-g)/2,bg=['#ffe07a','#ff9db5','#9be3c1','#cdb8ff'];T('올해의 네 컷',80,430,66,{w:700});
+  for(let i=0;i<4;i++){const X=80+(i%2)*(w+g),Y=490+(i>>1)*(h+g),b=pics[i];if(!b){R(X,Y,w,h,bg[i]);x.save();x.translate(X+w/2,Y+h/2);x.scale(.85,.85);art[s.type.id](p,0,0);x.restore();continue}
+   const k=Math.max(w/b.width,h/b.height),sw=w/k,sh=h/k;x.drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,X,Y,w,h)}return`올해의 네 컷, 사진 ${pics.length}장`},
  sum:(p,s)=>{const{T,R}=p;T(s.year,W/2,660,400,{f:HAN,col:RED,al:'center',max:920});
   const L=[['자주 본 시간',s.a[0]],['많이 한 일',s.a[1]],['보는 습관',s.a[2]],['폼 미쳤던 달',s.a[3]]];if(s.fav)L.push(['최애 계정',$('mask').checked?'비밀 계정':s.fav]);
   L.forEach(([a,b],i)=>{const Y=850+i*136;T(a,80,Y,48,{w:400});T(b,W-80,Y+6,74,{f:HAN,al:'right',max:560});R(80,Y+42,920,2,PALE)});
@@ -344,7 +350,7 @@ function deck(list){cards=list;cv=list.map(()=>{const c=document.createElement('
 function paint(){cards.forEach((f,i)=>{const p=pen(cv[i]);sheet(p,S,i,INKS[i%2]);cv[i].setAttribute('aria-label',f(p,S))})}
 async function draw(){
   S=quick||stats(events,+$('year').value);used.clear();paint();
-  try{await Promise.all([...used].map(([f,t])=>document.fonts.load(f,[...new Set(t)].join(''))))}catch{}
+  try{await picsReady;await Promise.all([...used].map(([f,t])=>document.fonts.load(f,[...new Set(t)].join(''))))}catch{}
   paint();
 }
 function years(){
@@ -397,6 +403,24 @@ async function share(){
   try{await navigator.clipboard.writeText(text+'\n'+url);say('링크 복사됨. 친구한테 붙여넣으면 끝.')}
   catch{$('link').value=text+'\n'+url;$('ldlg').showModal();$('link').select()}
 }
+let clip=null;
+$('video').onclick=async()=>{
+  if(!quick&&(sample||inv))return $('quick').click(); // 예시 기록으로는 영상을 만들지 않음
+  const b=$('video'),label=b.textContent;b.disabled=true;b.textContent='영상 만드는 중 0%';
+  try{
+    const{makeVideo}=await import('./video.mjs'),k=S.type.id;await picsReady;let face=PIC[k];
+    if(!face){face=document.createElement('canvas');face.width=face.height=490;const p=pen(face);p.x.translate(245,245);art[k](p,0,0)}
+    const v=await makeVideo({cards:[...cv],title:quick&&quick.nick!=='익명'?quick.nick+'의 네 컷':S.year+' 내 인스타',url:location.host+location.pathname.replace(/\/(index\.html)?$/,''),face},p=>b.textContent=`영상 만드는 중 ${Math.round(p*100)}%`);
+    clip=new File([v],`recap-${S.year}.mp4`,{type:'video/mp4'});$('clip').src=URL.createObjectURL(clip);
+    const phone=matchMedia('(pointer:coarse)').matches,can=phone&&!!navigator.canShare?.({files:[clip]});$('vshare').hidden=!can;
+    $('vnote').textContent=can?'공유 창에서 인스타그램을 누르고 스토리를 고르면 돼요.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
+    $('vdlg').showModal();
+  }catch(e){say(e.message||'영상을 만들지 못했어요. 다시 눌러 주세요.')}
+  b.disabled=false;b.textContent=label;
+};
+$('vshare').onclick=async()=>{try{await navigator.share({files:[clip]})}catch(e){if(e.name!=='AbortError')$('vnote').textContent='공유 창을 열지 못했어요. 영상을 저장한 뒤 스토리에 올려 주세요.'}};
+$('vsave').onclick=()=>{const a=document.createElement('a');a.href=$('clip').src;a.download=clip.name;a.click()};
+$('vclose').onclick=()=>$('vdlg').close();$('vdlg').onclose=()=>{$('clip').pause();URL.revokeObjectURL($('clip').src);$('clip').removeAttribute('src')};
 $('share').onclick=share;$('lclose').onclick=()=>$('ldlg').close();
 function start(){
   inv=readLink();quick=null;$('year').hidden=!!inv;$('quick').textContent=inv?'답하고 점수 까기':'바로 만들기';
@@ -414,7 +438,7 @@ const HOME=[$('title').innerHTML,$('lead').textContent];
 function hero(){
   if(inv){$('title').textContent=inv.nick+' 등판. 옆자리 비었음';$('lead').textContent=`${inv.nick}의 유형은 '${TYPES[inv.type.id][0]}'. 질문 네 개만 답하면 둘이 몇 점인지 나와요. 로그인 없음.`}
   else{$('title').innerHTML=HOME[0];$('lead').textContent=HOME[1]}
-  strips();document.fonts.load('40px '+HAN,'?').then(strips).catch(()=>{});
+  strips();Promise.all([picsReady,document.fonts.load('40px '+HAN,'?').catch(()=>{})]).then(strips);
 }
 addEventListener('hashchange',start);start();
 }
