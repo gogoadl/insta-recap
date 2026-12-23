@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>한 해 일력</title>
+<title>인스타네컷</title>
 <meta name="description" content="질문 네 개로 인스타 유형을 뽑고 친구랑 궁합 점수를 봐요. 로그인 없이 바로 돼요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="우리 인스타 궁합 몇 점? | 한 해 일력">
+<meta property="og:title" content="우리 인스타 궁합 몇 점? | 인스타네컷">
 <meta property="og:description" content="질문 네 개면 내 유형이랑 친구랑 몇 점인지 나와요. 로그인 없음.">
 <!-- 도메인을 바꾸면 아래 두 주소도 바꿀 것 (미리보기는 전체 주소여야 함) -->
 <meta property="og:url" content="https://gogoadl.github.io/insta-recap/">
@@ -74,7 +74,7 @@ dialog[open]{animation:pop .24s cubic-bezier(.2,1.3,.5,1)}@keyframes pop{from{sc
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}#flash.on{animation:flash .6s ease-out}@keyframes flash{0%,18%{opacity:.95}100%{opacity:0}}
 #rail.print{animation:print 1s .15s cubic-bezier(.3,.8,.3,1) backwards}@keyframes print{from{clip-path:inset(0 0 100% 0);translate:0 -24px}to{clip-path:inset(0);translate:0 0}}
 </style></head><body><div id="flash"></div><header class="hero"><div class="in"><div><h1 id="title">네 번 고르면<br>내 인스타<br>유형 나옴</h1><p id="lead">질문 네 개, 로그인 없음. 다 고르면 친구한테 링크 보내서 둘이 몇 점인지도 까봐요.</p><button id="quick" class="go">바로 만들기</button></div>
-<div class="strips" aria-hidden="true"><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>한 해 일력</span></div><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>2026</span></div></div></div></header><section class="cards"><div class="in"><div class="stage"><div id="rail" tabindex="0" role="region" aria-label="결산 카드"></div>
+<div class="strips" aria-hidden="true"><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>인스타네컷</span></div><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span>2026</span></div></div></div></header><section class="cards"><div class="in"><div class="stage"><div id="rail" tabindex="0" role="region" aria-label="결산 카드"></div>
 <div class="nav"><button id="prev">이전</button><span id="pos" aria-live="polite"></span><button id="next">다음</button></div>
 <button id="share">친구랑 궁합 보기</button><button id="video">스토리용 영상 만들기</button><div class="row"><button id="save">이 카드 저장</button><select id="year" aria-label="연도"></select></div>
 <label class="chk"><input id="mask" type="checkbox">계정 이름 가리기</label></div>
@@ -248,7 +248,7 @@ function pen(c){
   const C=(X,Y,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
   return{x,T,R,C};
 }
-function sheet(p,s,i,ink){const{x,T,R}=p;R(0,0,W,H,i%2?'#d92655':'#221c2b');R(36,290,W-72,1500,PAPER);T(s.year+'년',50,196,110,{f:HAN,col:'#fff'});T(`${i+1} / ${cards.length}`,W-50,190,60,{al:'right',col:'#fff'});T('한 해 일력',80,H-54,38,{w:700,col:'#fff'});if(quick||sample&&!inv)T(quick?'직접 고른 답':'예시 기록',W-80,H-54,34,{al:'right',col:'#fff'});}
+function sheet(p,s,i,ink){const{x,T,R}=p;R(0,0,W,H,i%2?'#d92655':'#221c2b');R(36,290,W-72,1500,PAPER);T(s.year+'년',50,196,110,{f:HAN,col:'#fff'});T(`${i+1} / ${cards.length}`,W-50,190,60,{al:'right',col:'#fff'});T('인스타네컷',80,H-54,38,{w:700,col:'#fff'});if(quick||sample&&!inv)T(quick?'직접 고른 답':'예시 기록',W-80,H-54,34,{al:'right',col:'#fff'});}
 const art={
  night({x,C},X,Y){x.save();x.beginPath();x.rect(X-200,Y-200,400,400);x.arc(X+80,Y-55,160,0,7);x.clip('evenodd');C(X,Y,190,BLUE);x.restore();C(X+120,Y-20,15,RED);C(X+185,Y-120,10,BLUE);C(X+40,Y-110,9,BLUE)},
  save({x},X,Y){for(const[o,c]of[[70,PALE],[0,BLUE]]){x.fillStyle=c;x.beginPath();x.moveTo(X-120+o,Y-190+o/3);x.lineTo(X+120+o,Y-190+o/3);x.lineTo(X+120+o,Y+190);x.lineTo(X+o,Y+90);x.lineTo(X-120+o,Y+190);x.fill()}},
@@ -432,7 +432,7 @@ function strips(){
   document.querySelectorAll('.strip canvas').forEach((c,i)=>{c.width=640;c.height=480;const p=pen(c);p.R(0,0,640,480,bg[(i+(i>3?2:0))%4]);
     if(inv&&i>3)return p.T('?',320,360,340,{f:HAN,al:'center'});
     p.x.translate(320,250);p.x.rotate([-.08,.06,0,.09][i%4]);art[inv?inv.type.id:ks[i]](p,0,0)});
-  const n=document.querySelectorAll('.strip span');n[0].textContent=inv?inv.nick:'한 해 일력';n[1].textContent=inv?'너':'2026';
+  const n=document.querySelectorAll('.strip span');n[0].textContent=inv?inv.nick:'인스타네컷';n[1].textContent=inv?'너':'2026';
 }
 const HOME=[$('title').innerHTML,$('lead').textContent];
 function hero(){
