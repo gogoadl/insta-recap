@@ -68,6 +68,11 @@ h1{font-size:clamp(38px,6vw,52px)}
 <style>
 .how{background:var(--paper);color:var(--ink);padding-block:52px 60px}
 .how h2{font-size:34px;margin-bottom:22px}
+.how h3{font-size:20px;line-height:1.3;margin:0 0 12px}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 32px;margin-bottom:40px}
+.ways p{margin:0;max-width:34em}
+.ways a{display:inline-flex;align-items:center;min-height:48px;margin-top:14px;padding:0 18px;border-radius:6px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+.how :focus-visible{outline-color:var(--blue)}
 .how ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:26px 32px}
 .how li b{display:block;font-size:18px;border-top:4px solid var(--blue);padding-top:12px;margin-bottom:4px}
 .how .note{margin:34px 0 0;max-width:62ch}
@@ -95,11 +100,17 @@ dialog button{background:var(--ink);color:#fff;width:100%}
 <dialog id="ldlg"><p style="margin:0 0 10px">아래 글을 복사해서 친구한테 보내세요.</p><textarea id="link" readonly rows="5" aria-label="공유 글" style="width:100%;font-size:16px"></textarea><p style="margin:12px 0 0"><button id="lclose">닫기</button></p></dialog>
 <section class="how"><div class="in">
  <h2>ZIP 파일 받는 법</h2>
+ <div class="ways">
+  <div><h3>브라우저에서</h3><p>instagram.com에 로그인하고 왼쪽 아래 더 보기 → 설정 → Meta 계정(또는 계정 센터) → 내 정보 및 권한 → 내 정보 내보내기로 들어가요.</p>
+   <a href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">내보내기 페이지 바로 열기</a></div>
+  <div><h3>앱에서</h3><p>프로필 메뉴에서 계정 센터(또는 Meta 계정) → 내 정보 및 권한 → 내 정보 내보내기로 들어가요.</p></div>
+ </div>
+ <h3>들어간 다음은 똑같아요</h3>
  <ol>
-  <li><b>계정 센터 열기</b>인스타그램 프로필 메뉴에서 계정 센터 → 내 정보 및 권한 → 내 정보 내보내기로 들어가요.</li>
-  <li><b>기기로 내보내기</b>내보내기를 만들고 내 프로필을 고른 뒤 기기로 받기를 선택해요.</li>
-  <li><b>형식은 JSON</b>기간은 전체로 두고, 형식을 꼭 JSON으로 바꿔요. HTML은 읽을 수 없어요.</li>
-  <li><b>여기에 넣기</b>준비됐다는 알림이 오면 내려받아 압축을 풀지 말고 그대로 넣어요.</li>
+  <li><b>기기로 내보내기</b>내보내기 만들기를 누르고 내 프로필을 고른 뒤 기기로 내보내기를 선택해요.</li>
+  <li><b>형식은 JSON</b>기간은 전체로 두고, 형식을 꼭 JSON으로 바꾼 다음 내보내기 시작을 눌러요. HTML은 읽을 수 없어요.</li>
+  <li><b>4일 안에 내려받기</b>준비되면 이메일과 인스타그램 알림이 와요. 같은 페이지에서 4일 안에 받아야 해요.</li>
+  <li><b>여기에 넣기</b>압축을 풀지 말고 ZIP 그대로 넣어요.</li>
  </ol>
  <p class="note">좋아요, 댓글, 저장, 게시물, 릴스, 스토리의 기록만 읽어요. ZIP에 DM이 들어 있어도 열지 않아요. 앱 버전에 따라 메뉴 이름은 조금 다를 수 있어요.</p>
 </div></section>
