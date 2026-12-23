@@ -1,6 +1,10 @@
-const vm=require('vm'),fs=require('fs');const r=vm.runInNewContext(fs.readFileSync(require('path').join(__dirname,'../types.js'),'utf8')+';({TYPES,ORDER,ASK,ZIPS,DUO,duoOf,matesOf})');
-const {ORDER,DUO,ZIPS,duoOf,matesOf,TYPES}=r;let miss=[];ORDER.forEach((a,i)=>ORDER.slice(i).forEach(b=>{if(!duoOf(a,b))miss.push(a+'-'+b)}));
-console.log('types',ORDER.length,'pairs',Object.keys(DUO).length,'missing',miss,'zip types',ZIPS.length,'unknown',ZIPS.filter(k=>!TYPES[k]));
-const L=Object.values(DUO).flatMap(d=>d.slice(1));console.log('dupe lines',L.length-new Set(L).size,'longest',Math.max(...L.map(l=>l.length)));
-for(const t of ZIPS)console.log(TYPES[t][0],'| 찰떡',TYPES[matesOf(t)[0]][0],'| 상극',TYPES[matesOf(t)[1]][0]);
-if(miss.length||ZIPS.some(k=>!TYPES[k]))process.exit(1)
+// 언어 파일마다 빠진 문구가 없는지, 궁합 문구 136개가 다 있는지 검사
+const vm=require('vm'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(R,f),'utf8');
+const {LANG,ORDER,SCORE,ZIPS}=vm.runInNewContext([read('types.js'),...['ko','en','ja','zh'].map(k=>read(`lang/${k}.js`)),'({LANG,ORDER,SCORE,ZIPS})'].join('\n'));
+let bad=0;const no=m=>{bad++;console.error(m)};
+const shape=(a,b,at)=>{if(typeof a!==typeof b||Array.isArray(a)!==Array.isArray(b))return no(at+' 종류가 다름');if(typeof a==='function'){if(a.length!==b.length)no(at+' 인자 수가 다름')}else if(a&&typeof a==='object'){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))k in a&&k in b?shape(a[k],b[k],at+'.'+k):no(at+'.'+k+' 한쪽에만 있음')}};
+const pairs=ORDER.flatMap((a,i)=>ORDER.slice(i).map(b=>a+'-'+b));if(pairs.length!==136||pairs.some(p=>!(p in SCORE)))no('점수 빠짐');if(ZIPS.some(k=>!ORDER.includes(k)))no('ZIPS');
+for(const[k,l]of Object.entries(LANG)){shape(LANG.ko,l,k);for(const p of pairs)if(l.duo[p]?.length!==2||l.duo[p].some(s=>!s))no(k+' '+p);
+  const L=Object.values(l.duo).flat(),dup=L.filter((s,i)=>L.indexOf(s)!==i);console.log(k,'유형',Object.keys(l.types).length,'궁합',Object.keys(l.duo).length,'가장 긴 줄',L.reduce((a,b)=>b.length>a.length?b:a),'겹치는 줄',dup.length?dup:0);
+  if(k!=='ko'&&/[가-힣]/.test(read(`lang/${k}.js`)))no(k+'에 한국어가 남음')}
+if(bad)process.exit(1)
