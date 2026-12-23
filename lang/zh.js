@@ -20,7 +20,7 @@ LANG.zh={
  busy:'文件大的话要等一会儿，别关屏幕。',reading:'正在翻记录',looking:'正在看照片',
  done:(n,p,inv,bad)=>`${n}条记录${p?`和${p}张照片`:''}全看完了，笑死${inv?'，默契度也按真实记录算好了':''}${bad?`（有${bad}个文件读不了，已跳过）`:''}`,
  err:{notzip:'这不是ZIP文件，或者还没下载完。',html:'这是HTML格式。请在Instagram重新申请，选JSON格式。',empty:'没找到能读的活动记录。请确认是JSON格式，并且包含点赞信息。',old:'这个浏览器读不了ZIP。请把 Chrome 或 Safari 更新到最新版。',read:'文件读取失败。请重新下载ZIP再试。',novideo:'这个浏览器做不了视频。请用最新版 Chrome 或 Safari 打开。',video:'视频没做出来。请刷新后再试。',share:'打不开分享窗口。请先保存视频，再发到快拍。'},
- making:'制作中',vnote:{ok:'在分享窗口选 Instagram → 快拍，音乐也带上了。',app:'在这个应用里可能存不了。请用 Chrome 或 Safari 打开。',pc:'用手机打开这个页面，就能直接分享到Instagram。'},
+ making:'制作中',vnote:{ios:"在分享窗口点“存储视频”，就会存到照片里。",saved:"已开始保存。请到相册或下载文件夹查看。",ok:'在分享窗口选 Instagram → 快拍，音乐也带上了。',app:'在这个应用里可能存不了。请用 Chrome 或 Safari 打开。',pc:'用手机打开这个页面，就能直接分享到Instagram。'},
  text:t=>`我的Ins类型居然是“${t}”，还是按真实记录算的。来测测咱俩几分，不敢？`,copied:'已复制，快发给朋友',
  me:'我',you:'你',anon:'匿名',friend:'朋友',
  year:y=>y+'年',mon:m=>m+1+'月',date:(m,d)=>`${m+1}月${d}日`,dow:['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],

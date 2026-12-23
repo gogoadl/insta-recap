@@ -115,7 +115,7 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
 <dialog id="vdlg" aria-labelledby="video"><div id="clipbox"><video id="clip" playsinline muted loop autoplay controls></video><button id="sound" class="soft"></button></div><p id="vnote"></p><div class="stack"><button id="vshare" class="go"></button><div class="two"><button id="vsave" class="soft"></button><button id="vclose" class="soft"></button></div></div></dialog>
 <dialog id="sdlg" aria-labelledby="save"><img id="sheet4" alt=""><div class="stack"><button id="save4" class="go"></button><div class="two"><button id="save1" class="soft"></button><button id="sclose" class="soft"></button></div></div></dialog>
 <dialog id="dlg" aria-labelledby="dnote"><p id="dnote" class="note"></p><img id="shot" alt=""><button id="close" class="soft"></button></dialog>
-<script src="types.js?v=88e3560c"></script><script src="lang/ko.js?v=6e38de4f"></script><script src="lang/en.js?v=84ace086"></script><script src="lang/ja.js?v=51e8615a"></script><script src="lang/zh.js?v=66c58d3c"></script>
+<script src="types.js?v=88e3560c"></script><script src="lang/ko.js?v=4df48c89"></script><script src="lang/en.js?v=78119b7b"></script><script src="lang/ja.js?v=85101b51"></script><script src="lang/zh.js?v=ad989f51"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -494,6 +494,8 @@ $('zdlg').onclick=e=>{const b=$('zdlg').getBoundingClientRect();if(e.detail&&e.t
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';take(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files)});
 // ZIP이 준비될 때까지 시간이 걸리므로 돌아올 주소를 남겨 둠. 초대로 왔으면 초대 링크 그대로
+// 휴대폰은 저장 확인 창이 떠 있는 동안 주소가 살아 있어야 해서 10분 뒤에 지움
+const download=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e5)};
 $('later').onclick=async()=>{const url=location.href;if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({title:L.brand,url})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(url);$('later').textContent=L.laterDone}catch{$('link').value=url;$('ldlg').showModal();$('link').select()}};
 // 카톡, 인스타 등의 인앱 브라우저는 파일 선택이나 저장이 막힐 수 있음
@@ -520,7 +522,7 @@ const keep=(c,fn)=>c.toBlob(async b=>{
   // 휴대폰은 공유 시트, 공유가 안 되는 인앱 브라우저(카톡, 인스타)는 길게 눌러 저장, PC는 다운로드
   const f=new File([b],fn,{type:'image/png'});
   if(matchMedia('(pointer:coarse)').matches){if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}return show()}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+  download(b,fn)});
 const play=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 async function share(){
   if(sample)return openZip();
@@ -530,7 +532,9 @@ async function share(){
   try{await navigator.clipboard.writeText(text+'\n'+url);say(L.copied)}
   catch{$('link').value=text+'\n'+url;$('ldlg').showModal();$('link').select()}
 }
-let clip=null;
+let clip=null,saving=false;
+// 아이폰은 파일 내려받기가 확인 창을 거쳐 파일 앱으로 가서, 공유 창의 '비디오 저장'으로 사진 앱에 바로 넣음
+const shareClip=async()=>{if(saving)return true;saving=true;try{await navigator.share({files:[clip]});return true}catch(e){return e.name==='AbortError'}finally{saving=false}};
 // 영상에 쓸 재료. 카드 그림이 아니라 숫자와 사진을 넘겨 장면마다 따로 움직이게 함
 function story(){
   const faceOf=k=>{if(PIC[k])return PIC[k];const c=document.createElement('canvas');c.width=c.height=490;const p=pen(c);p.x.translate(245,245);art[k](p,0,0);return c},faces=Object.fromEntries(ORDER.map(k=>[k,faceOf(k)])),t=S.type.id,me=mine(),n=znick;
@@ -553,10 +557,12 @@ $('video').onclick=async()=>{
   }catch(e){if(!L.err[e.message])console.error(e);say(L.err[e.message]||`${L.err.video} (${String(e.name+': '+e.message).slice(0,60)})`)}
   b.disabled=false;b.textContent=label;
 };
-$('vshare').onclick=async()=>{try{await navigator.share({files:[clip]})}catch(e){if(e.name!=='AbortError')$('vnote').textContent=L.err.share}};
+$('vshare').onclick=async()=>{$('vnote').textContent=L.vnote.ok;if(!await shareClip())$('vnote').textContent=L.err.share};
 // 자동 재생은 음소거로만 되므로, 누르면 처음부터 소리와 함께
 $('sound').onclick=()=>{const c=$('clip');c.muted=false;c.currentTime=0;c.play()};$('clip').onvolumechange=()=>{$('sound').hidden=!$('clip').muted};
-$('vsave').onclick=()=>{const a=document.createElement('a');a.href=$('clip').src;a.download=clip.name;a.click()};
+$('vsave').onclick=async()=>{
+  if(ios&&!$('vshare').hidden){$('vnote').textContent=L.vnote.ios;if(await shareClip())return}
+  if(saving)return;saving=true;setTimeout(()=>saving=false,1500);download(clip,clip.name);$('vnote').textContent=L.vnote.saved};
 $('vclose').onclick=()=>$('vdlg').close();$('vdlg').onclose=()=>{$('clip').pause();URL.revokeObjectURL($('clip').src);$('clip').removeAttribute('src')};
 $('share').onclick=share;$('zgo').onclick=async()=>{znick=$('znick').value.trim()||L.anon;$('ndlg').close();await draw();share()};$('ncancel').onclick=()=>$('ndlg').close();
 $('lclose').onclick=()=>$('ldlg').close();
