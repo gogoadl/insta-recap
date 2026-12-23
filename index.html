@@ -61,7 +61,7 @@ dialog .up{position:relative;display:grid;gap:4px;justify-items:center;text-alig
 #zp2 ol{padding-left:1.3em;font-size:16px;margin-bottom:14px}#zp2 li+li{margin-top:8px}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,46svh);margin:auto}#grid button{padding:2px;min-height:0;aspect-ratio:1;border-radius:14px;background:none}#grid button[aria-pressed=true]{background:#cdb8ff}#grid img{width:100%;height:100%;object-fit:contain;display:block}
 #pick{margin-top:10px;min-height:104px;text-align:center}#pick b{display:block;font:400 25px/1.2 var(--disp)}#pick span{display:block}#pick small{display:block;font-size:14px;margin-top:4px}
-#clip{display:block;height:min(46svh,560px);max-width:100%;aspect-ratio:9/16;margin:auto;border-radius:12px;background:var(--ink)}#vnote{margin:10px 0;font-size:15px;text-align:center}#sheet4{display:block;height:min(56svh,620px);max-width:100%;aspect-ratio:9/16;margin:0 auto 12px;box-shadow:0 6px 18px #1d3f5a55}#shot{display:block;max-width:100%;height:60svh;object-fit:contain;margin:0 auto 10px}
+#clip{display:block;height:min(46svh,560px);max-width:100%;aspect-ratio:9/16;margin:auto;border-radius:12px;background:var(--ink)}#clipbox{position:relative;width:fit-content;max-width:100%;margin:auto}#clipbox #sound{position:absolute;top:6px;right:6px;width:auto;min-height:44px;padding:0 12px;font-size:14px;box-shadow:0 2px 8px #0004}#vnote{margin:10px 0;font-size:15px;text-align:center}#sheet4{display:block;height:min(56svh,620px);max-width:100%;aspect-ratio:9/16;margin:0 auto 12px;box-shadow:0 6px 18px #1d3f5a55}#shot{display:block;max-width:100%;height:60svh;object-fit:contain;margin:0 auto 10px}
 @media(min-width:780px) and (min-height:480px){
  .screen{padding:18px max(40px,calc(50vw - 560px)) 16px}
  #home{grid-template:"top top" auto "copy strips" minmax(0,1.15fr) "acts strips" minmax(0,1fr) "foot foot" auto / minmax(0,1.1fr) minmax(0,1fr);gap:0 48px}
@@ -109,7 +109,7 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
 <dialog id="xdlg" aria-labelledby="xh"><div class="bar"><h2 id="xh">이 중에 너 있음 ㅋㅋ</h2><button id="xclose" class="soft">닫기</button></div><div id="grid"></div><p id="pick" aria-live="polite"></p></dialog>
 <dialog id="ndlg" aria-label="닉네임 정하기"><label>친구한테 뜰 닉네임<input id="znick" maxlength="8" autocomplete="off"></label><p class="note">링크에는 닉네임, 유형, 좋아요 수, 자주 온 시간, 활발했던 달만 담겨요. 좋아한 계정과 원본 기록은 안 담겨요.</p><button id="zgo" class="go">궁합 링크 보내기</button><button id="ncancel" class="plain">닫기</button></dialog>
 <dialog id="ldlg" aria-label="링크 복사"><p class="note">아래 글을 복사해서 보내세요.</p><textarea id="link" readonly rows="5" aria-label="공유 글"></textarea><p style="margin-top:10px"><button id="lclose" class="soft">닫기</button></p></dialog>
-<dialog id="vdlg" aria-label="스토리용 영상"><video id="clip" playsinline muted loop autoplay controls></video><p id="vnote"></p><div class="stack"><button id="vshare" class="go">스토리에 공유</button><div class="two"><button id="vsave" class="soft">영상 저장</button><button id="vclose" class="soft">닫기</button></div></div></dialog>
+<dialog id="vdlg" aria-label="스토리용 영상"><div id="clipbox"><video id="clip" playsinline muted loop autoplay controls></video><button id="sound" class="soft">소리 켜기</button></div><p id="vnote"></p><div class="stack"><button id="vshare" class="go">스토리에 공유</button><div class="two"><button id="vsave" class="soft">영상 저장</button><button id="vclose" class="soft">닫기</button></div></div></dialog>
 <dialog id="sdlg" aria-label="저장"><img id="sheet4" alt="네 컷을 한 장에 모은 이미지"><div class="stack"><button id="save4" class="go">네 컷 한 장으로 저장</button><div class="two"><button id="save1" class="soft">이 카드만</button><button id="sclose" class="soft">닫기</button></div></div></dialog>
 <dialog id="dlg" aria-label="카드 저장"><p class="note">이미지를 길게 누르거나 오른쪽 클릭해서 저장하세요.</p><img id="shot" alt="저장할 카드"><button id="close" class="soft">닫기</button></dialog>
 <script src="types.js?v=38f59a1e"></script>
@@ -533,15 +533,17 @@ $('video').onclick=async()=>{
   if(sample)return openZip();
   const b=$('video'),label=b.textContent;b.disabled=true;b.textContent='제작 0%';
   try{
-    const{makeVideo}=await import('./video.mjs?v=9d19004d');await picsReady;const v=await makeVideo(story(),p=>b.textContent=`제작 ${Math.round(p*100)}%`);
+    const{makeVideo}=await import('./video.mjs?v=d3c35c03');await picsReady;const v=await makeVideo(story(),p=>b.textContent=`제작 ${Math.round(p*100)}%`);
     clip=new File([v],`instanecut-${S.year}.mp4`,{type:'video/mp4'});$('clip').src=URL.createObjectURL(clip);
     const phone=matchMedia('(pointer:coarse)').matches,can=phone&&!!navigator.canShare?.({files:[clip]});$('vshare').hidden=!can;
-    $('vnote').textContent=can?'공유 창에서 인스타 → 스토리 ㄱㄱ. 120BPM 노래를 붙이면 전환이 박자에 딱 맞아요.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
-    $('vdlg').showModal();
+    $('vnote').textContent=can?'공유 창에서 인스타 → 스토리 ㄱㄱ. 노래도 들어 있음.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
+    $('sound').hidden=!v.sound;$('clip').muted=true;$('vdlg').showModal();
   }catch(e){console.error(e);say(/[가-힣]/.test(e.message)?e.message:`영상을 만들지 못했어요. 새로고침하고 다시 해보세요. (${String(e.name+': '+e.message).slice(0,60)})`)}
   b.disabled=false;b.textContent=label;
 };
 $('vshare').onclick=async()=>{try{await navigator.share({files:[clip]})}catch(e){if(e.name!=='AbortError')$('vnote').textContent='공유 창을 열지 못했어요. 영상을 저장한 뒤 스토리에 올려 주세요.'}};
+// 자동 재생은 음소거로만 되므로, 누르면 처음부터 소리와 함께
+$('sound').onclick=()=>{const c=$('clip');c.muted=false;c.currentTime=0;c.play()};$('clip').onvolumechange=()=>{$('sound').hidden=!$('clip').muted};
 $('vsave').onclick=()=>{const a=document.createElement('a');a.href=$('clip').src;a.download=clip.name;a.click()};
 $('vclose').onclick=()=>$('vdlg').close();$('vdlg').onclose=()=>{$('clip').pause();URL.revokeObjectURL($('clip').src);$('clip').removeAttribute('src')};
 $('share').onclick=share;$('zgo').onclick=async()=>{znick=$('znick').value.trim()||'익명';$('ndlg').close();await draw();share()};$('ncancel').onclick=()=>$('ndlg').close();

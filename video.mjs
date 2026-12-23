@@ -1,5 +1,5 @@
 // 결과를 인스타 스토리용 세로 MP4(1080x1920)로 만든다. 전부 브라우저 안에서 처리하고 서버로 보내지 않는다.
-// 길이는 언제나 20초. 장면이 대부분 1초 단위로 바뀌어 120BPM 음악을 붙이면 전환이 박자에 맞는다.
+// 길이는 언제나 20초. 장면이 대부분 1초 단위로 바뀌어 120BPM 배경음악(music.aac)과 박자가 맞는다. 장면 길이를 바꾸면 tools/music.py도 맞춰야 한다.
 import{Muxer,ArrayBufferTarget}from'./vendor/mp4-muxer.mjs';
 const W=1080,H=1920,FPS=30;
 const HAN='"Bagel Fat One",sans-serif',SANS='"Gowun Dodum",sans-serif',INK='#221c2b',RED='#d92655',BLUE='#2f7fc4',YEL='#ffe07a',PINK='#ff9db5',MINT='#9be3c1',LILAC='#cdb8ff';
@@ -65,17 +65,27 @@ function scene(c,d){
   }};
 }
 const texts=o=>typeof o==='string'?o:typeof o==='number'?nf(o):Array.isArray(o)||o?.constructor===Object?Object.values(o).map(texts).join(''):'';
+// 배경음악: 미리 만들어 둔 AAC를 조각 그대로 영상에 담는다. 기기에서 소리를 인코딩하지 않아 아이폰 구형 사파리에서도 됨. tools/music.py로 만듦
+const RATE=48000,SAMPLES=1024,PRIMING=2; // 인코더가 앞에 붙인 무음(약 2조각)은 버림
+async function music(){
+  const r=await fetch(new URL('music.aac?v=1',import.meta.url));if(!r.ok)throw Error('music '+r.status);
+  const d=new Uint8Array(await r.arrayBuffer()),L=[];
+  for(let p=0;p+7<=d.length;){if(d[p]!==0xff||(d[p+1]&0xf6)!==0xf0)throw Error('bad adts');const n=(d[p+3]&3)<<11|d[p+4]<<3|d[p+5]>>5;L.push(d.slice(p+(d[p+1]&1?7:9),p+n));p+=n}
+  return L.slice(PRIMING);
+}
 // 기기가 못 버티면 해상도를 낮추고, 그래도 안 되면 소프트웨어 인코더로 다시 시도
 const TRIES=[[1080,1920,8e6,['avc1.640028','avc1.4d0028','avc1.42e028'],'no-preference'],[720,1280,4e6,['avc1.64001f','avc1.4d001f','avc1.42e01f'],'no-preference'],[720,1280,4e6,['avc1.42e01f'],'prefer-software']];
 async function config([width,height,bitrate,codecs,hardwareAcceleration]){
   for(const codec of codecs){const c={codec,width,height,bitrate,framerate:FPS,hardwareAcceleration,avc:{format:'avc'}};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch{}}
   return null;
 }
-async function encode(cfg,c,s,progress){
+async function encode(cfg,c,s,progress,song){
   const n=Math.round(s.length*FPS),{width,height}=cfg;let src=c,g=null;
   if(width!==W){src=document.createElement('canvas');src.width=width;src.height=height;g=src.getContext('2d',{alpha:false})}
-  const m=new Muxer({target:new ArrayBufferTarget,video:{codec:'avc',width,height,frameRate:FPS},fastStart:'in-memory'});let err;
+  const m=new Muxer({target:new ArrayBufferTarget,video:{codec:'avc',width,height,frameRate:FPS},...(song&&{audio:{codec:'aac',numberOfChannels:2,sampleRate:RATE}}),fastStart:'in-memory'});let err;
   const e=new VideoEncoder({output:(k,meta)=>m.addVideoChunk(k,meta),error:x=>err=x}),stuck=()=>Error('encoder stalled');
+  // AudioSpecificConfig: AAC-LC, 48kHz, 스테레오
+  song?.forEach((k,i)=>{const t=i*SAMPLES/RATE;if(t<s.length)m.addAudioChunkRaw(k,'key',Math.round(t*1e6),Math.round(SAMPLES/RATE*1e6),i?undefined:{decoderConfig:{codec:'mp4a.40.2',numberOfChannels:2,sampleRate:RATE,description:new Uint8Array([0x11,0x90])}})});
   try{
     e.configure(cfg);
     for(let i=0;i<n;i++){
@@ -91,8 +101,8 @@ export async function makeVideo(opt,progress){
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const all=[...new Set(texts(opt)+scene.toString()+'0123456789,.')].join('');
   await Promise.all([document.fonts.load('40px '+HAN,all),document.fonts.load('40px '+SANS,all)]).catch(()=>{}); // 화면에 나올 글자를 미리 받아 둠
-  const s=scene(c,opt);let why;
-  if('VideoEncoder'in window)for(const t of TRIES){const cfg=await config(t);if(cfg)try{return await encode(cfg,c,s,progress)}catch(e){why=e;console.warn('영상 인코딩 재시도',cfg.width,e)}}
+  const s=scene(c,opt),song=await music().catch(e=>{console.warn('음악 없이 만듦',e);return null});let why;
+  if('VideoEncoder'in window)for(const t of TRIES){const cfg=await config(t);if(cfg)try{const v=await encode(cfg,c,s,progress,song);v.sound=!!song;return v}catch(e){why=e;console.warn('영상 인코딩 재시도',cfg.width,e)}}
   // WebCodecs가 없거나 다 실패하면 실시간 녹화
   if(!window.MediaRecorder?.isTypeSupported('video/mp4')||!c.captureStream)throw why||Error('이 브라우저에서는 영상을 만들 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.');
   s.draw(0);const r=new MediaRecorder(c.captureStream(FPS),{mimeType:'video/mp4',videoBitsPerSecond:8e6}),parts=[];r.ondataavailable=x=>parts.push(x.data);
