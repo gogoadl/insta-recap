@@ -5,7 +5,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="우리 인스타 궁합 몇 점? | 인스타네컷">
-<meta property="og:description" content="내 ZIP을 넣거나 질문 네 개에 답하면 몇 점인지 나와요. 로그인 없음.">
+<meta property="og:description" content="내 인스타 ZIP을 넣으면 몇 점인지 나와요. 로그인 없음.">
 <!-- 도메인을 바꾸면 아래 두 주소도 바꿀 것 (미리보기는 전체 주소여야 함) -->
 <meta property="og:url" content="https://gogoadl.github.io/insta-recap/">
 <meta property="og:image" content="https://gogoadl.github.io/insta-recap/og.png">
@@ -52,20 +52,20 @@ body[data-view=home] #result,body[data-view=result] #home{display:none}
 dialog{border:0;background:#fff;color:var(--ink);width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94svh;overflow-y:auto;overscroll-behavior:contain;padding:18px 20px calc(14px + env(safe-area-inset-bottom))}
 dialog::backdrop{background:#0009}dialog button,dialog .btn{width:100%;min-height:52px}dialog .stack{display:grid;gap:8px}dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.bar h2{font-size:26px}.bar button{width:auto;min-height:44px;padding:0 16px;font-size:15px}
-dialog label{display:block;font-weight:700;margin-bottom:12px}dialog label>input:not([type=file]),#pics,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:9px 12px;border:2px solid #8a8792;border-radius:12px;background:#fff;color:var(--ink);font-size:16px}
-#ask h2{font-size:26px;margin:2px 0 14px}.opts{display:grid;gap:8px}.opts button{background:var(--soft)}.note{font-size:15px;margin-bottom:12px}
+dialog label{display:block;font-weight:700;margin-bottom:12px}dialog label>input:not([type=file]),textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:9px 12px;border:2px solid #8a8792;border-radius:12px;background:#fff;color:var(--ink);font-size:16px}
+.note{font-size:15px;margin-bottom:12px}
 dialog .up{position:relative;display:grid;gap:4px;justify-items:center;text-align:center;margin:0;padding:26px 16px;border-radius:16px;background:var(--go);color:#fff;cursor:pointer}
 .up b{font:400 25px/1.2 var(--disp)}.up span{font-size:15px;font-weight:400}dialog .up input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.up:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
 .up.busy{background:var(--ink);pointer-events:none}#zerr{color:#b3123c;font-weight:700}#zerr:not(:empty){margin-top:10px}#zp1 .note{margin:10px 0 12px;text-align:center}
 #inapp{background:#ffe07a;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}#inapp a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink)}
 #zp2 ol{padding-left:1.3em;font-size:16px;margin-bottom:14px}#zp2 li+li{margin-top:8px}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#grid button{padding:2px;min-height:0;aspect-ratio:1;border-radius:14px;background:none}#grid button[aria-pressed=true]{background:#cdb8ff}#grid img{width:100%;height:100%;object-fit:contain;display:block}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,46svh);margin:auto}#grid button{padding:2px;min-height:0;aspect-ratio:1;border-radius:14px;background:none}#grid button[aria-pressed=true]{background:#cdb8ff}#grid img{width:100%;height:100%;object-fit:contain;display:block}
 #pick{margin-top:10px;min-height:104px;text-align:center}#pick b{display:block;font:400 25px/1.2 var(--disp)}#pick span{display:block}#pick small{display:block;font-size:14px;margin-top:4px}
 #clip{display:block;height:min(46svh,560px);max-width:100%;aspect-ratio:9/16;margin:auto;border-radius:12px;background:var(--ink)}#vnote{margin:10px 0;font-size:15px;text-align:center}#sheet4{display:block;height:min(56svh,620px);max-width:100%;aspect-ratio:9/16;margin:0 auto 12px;box-shadow:0 6px 18px #1d3f5a55}#shot{display:block;max-width:100%;height:60svh;object-fit:contain;margin:0 auto 10px}
 @media(min-width:780px) and (min-height:480px){
  .screen{padding:18px max(40px,calc(50vw - 560px)) 16px}
  #home{grid-template:"top top" auto "copy strips" minmax(0,1.15fr) "acts strips" minmax(0,1fr) "foot foot" auto / minmax(0,1.1fr) minmax(0,1fr);gap:0 48px}
- .copy{align-self:end}h1{font-size:clamp(46px,5.4vw,72px)}#lead{font-size:19px;margin-top:16px}.acts{display:flex;align-items:start;gap:12px;margin-top:28px}#zipin{padding:0 34px}#quick,#resume{min-height:62px;padding:0 24px}
+ .copy{align-self:end}h1{font-size:clamp(46px,5.4vw,72px)}#lead{font-size:19px;margin-top:16px}.acts{display:flex;align-items:start;gap:12px;margin-top:28px}#zipin{padding:0 34px}#resume{min-height:62px;padding:0 24px}
  .strips{gap:26px}.strip{--w:min(196px,25cqh);grid-template-columns:1fr;padding:12px 12px 10px;gap:9px}.strip+.strip{margin-top:46px}
  .arrow{display:block;position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;padding:0;font-size:26px}#prev{left:calc(50% - 28.125cqh - 84px)}#next{right:calc(50% - 28.125cqh - 84px)}.arrow:disabled{opacity:.35}
  dialog{width:min(92vw,440px);margin:auto;border-radius:22px;padding:24px}
@@ -84,10 +84,10 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.curtain{animation:gone .6s .15s forwards!important}.strip,.copy,.acts,#rail.print{animation:fade .7s .2s backwards!important}@keyframes gone{to{opacity:0}}@keyframes fade{from{opacity:0}}}
 </style></head><body data-view="home"><div class="curtain"></div><div class="curtain"></div><div id="flash"></div>
 <main id="home" class="screen">
- <div class="top"><span class="logo">인스타네컷</span><button id="dexopen">유형 16가지</button></div>
+ <div class="top"><span class="logo">인스타네컷</span><button id="dexopen">유형 도감</button></div>
  <div class="copy"><h1 id="title">ZIP 하나면<br>인스타 실체 바로 뜸</h1><p id="lead">인스타에서 받은 ZIP 넣으면 유형, 네 컷 결산, 친구 궁합까지 ㄹㅇ 기록으로 뽑아줌.</p></div>
  <div class="strips" aria-hidden="true"><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span></span></div><div class="strip"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><span></span></div></div>
- <div class="acts"><button id="zipin" class="go">ZIP으로 만들기</button><button id="quick">질문 4개로 만들기</button><button id="resume" hidden>내 카드로 돌아가기</button></div>
+ <div class="acts"><button id="zipin" class="go">ZIP으로 만들기</button><button id="resume" hidden>내 카드로 돌아가기</button></div>
  <p id="foot">인스타그램, Meta와 관련 없는 개인 제작 서비스예요</p>
 </main>
 <main id="result" class="screen">
@@ -102,14 +102,11 @@ dialog[open]{animation:rise .28s cubic-bezier(.2,1,.4,1)}@keyframes rise{from{tr
  <div id="zp1"><p id="inapp" hidden>다른 앱 안에서 열려 있어서 파일을 못 고를 수 있어요. 크롬이나 사파리로 열어 주세요. <a id="outside" href="#" hidden>브라우저로 열기</a></p>
   <label class="up" id="drop"><b id="upt">ZIP 파일 고르기</b><span id="ups">압축 풀지 말고 그대로, 여러 개면 한 번에</span><input id="file" type="file" accept=".zip,application/zip,application/x-zip-compressed,.json,application/json" multiple></label>
   <p id="zerr" role="alert"></p><p class="note">기록과 사진은 이 브라우저 안에서만 보고, DM은 열지 않아요.</p>
-  <div class="stack"><button id="zget" class="dark">ZIP 아직 없음</button><button id="zquiz" class="plain">ZIP 없이 질문 4개로 ㄱㄱ</button></div></div>
+  <div class="stack"><button id="zget" class="dark">ZIP 아직 없음</button></div></div>
  <div id="zp2" hidden><ol><li id="route"></li><li><b>내보내기 만들기</b> → <b>기기로 내보내기</b>를 누르고, 형식은 꼭 <b>JSON</b>, 기간은 <b>전체</b>로 골라요. 게시물 정보를 빼지 않아야 사진 컷이 나와요.</li><li>준비 알림이 오면 <b>4일 안에</b> 내려받아 여기에 넣어요. 바로 안 올 수도 있어요.</li></ol>
   <div class="stack"><a id="appopen" class="btn go" hidden>인스타 앱 열기</a><a id="webopen" class="btn soft" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener noreferrer">웹에서 내보내기 페이지 열기</a><button id="later" class="soft">돌아올 링크 보내두기</button></div></div>
 </dialog>
 <dialog id="xdlg" aria-labelledby="xh"><div class="bar"><h2 id="xh">이 중에 너 있음 ㅋㅋ</h2><button id="xclose" class="soft">닫기</button></div><div id="grid"></div><p id="pick" aria-live="polite"></p></dialog>
-<dialog id="ask" aria-labelledby="q"><div id="step"></div><h2 id="q"></h2><div id="opts" class="opts"></div>
- <div id="extra" hidden><label>닉네임 (친구한테 뜸)<input id="nick" maxlength="8" autocomplete="off"></label><label>최애 계정 (안 써도 됨)<input id="fav" maxlength="30" autocomplete="off" autocapitalize="off"></label><label>올해 사진 4장까지 (안 넣어도 됨)<input id="pics" type="file" accept="image/*" multiple></label><button id="make" class="go">카드 만들기</button></div>
- <button id="back" class="plain">뒤로</button></dialog>
 <dialog id="ndlg" aria-label="닉네임 정하기"><label>친구한테 뜰 닉네임<input id="znick" maxlength="8" autocomplete="off"></label><p class="note">링크에는 닉네임, 유형, 좋아요 수, 자주 온 시간, 활발했던 달만 담겨요. 좋아한 계정과 원본 기록은 안 담겨요.</p><button id="zgo" class="go">궁합 링크 보내기</button><button id="ncancel" class="plain">닫기</button></dialog>
 <dialog id="ldlg" aria-label="링크 복사"><p class="note">아래 글을 복사해서 보내세요.</p><textarea id="link" readonly rows="5" aria-label="공유 글"></textarea><p style="margin-top:10px"><button id="lclose" class="soft">닫기</button></p></dialog>
 <dialog id="vdlg" aria-label="스토리용 영상"><video id="clip" playsinline muted loop autoplay controls></video><p id="vnote"></p><div class="stack"><button id="vshare" class="go">스토리에 공유</button><div class="two"><button id="vsave" class="soft">영상 저장</button><button id="vclose" class="soft">닫기</button></div></div></dialog>
@@ -216,7 +213,6 @@ async function load(files){
 
 /* ---------- 3. 집계 ---------- */
 function match(a,b){const d=duoOf(a.type.id,b.type.id),same=a.mode===b.mode;let n=d[0];
- if(same&&a.mode==='quiz')n+=a.ix.filter((v,i)=>v===b.ix[i]).length*2;
  if(same&&a.mode==='zip'){const h=Math.abs(a.hour-b.hour);n+=Math.max(0,6-2*Math.min(h,24-h))+(a.mon===b.mon?3:0)} // 진짜 기록끼리는 접속 시간과 활발한 달이 겹치면 가산점
  return{n:Math.min(99,n),l:[d[1],d[2]]}}
 function stats(all,year){
@@ -309,7 +305,7 @@ function pen(c){
   const C=(X,Y,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
   return{x,T,R,C};
 }
-function sheet(p,s,i,ink){const{x,T,R}=p;R(0,0,W,H,i%2?'#d92655':'#221c2b');R(36,290,W-72,1500,PAPER);T(s.year+'년',50,196,110,{f:HAN,col:'#fff'});T(`${i+1} / ${cards.length}`,W-50,190,60,{al:'right',col:'#fff'});T('인스타네컷',80,H-54,38,{w:700,col:'#fff'});if(quick)T('직접 고른 답',W-80,H-54,34,{al:'right',col:'#fff'});}
+function sheet(p,s,i,ink){const{x,T,R}=p;R(0,0,W,H,i%2?'#d92655':'#221c2b');R(36,290,W-72,1500,PAPER);T(s.year+'년',50,196,110,{f:HAN,col:'#fff'});T(`${i+1} / ${cards.length}`,W-50,190,60,{al:'right',col:'#fff'});T('인스타네컷',80,H-54,38,{w:700,col:'#fff'});}
 const art={
  night({x,C},X,Y){x.save();x.beginPath();x.rect(X-200,Y-200,400,400);x.arc(X+80,Y-55,160,0,7);x.clip('evenodd');C(X,Y,190,BLUE);x.restore();C(X+120,Y-20,15,RED);C(X+185,Y-120,10,BLUE);C(X+40,Y-110,9,BLUE)},
  save({x},X,Y){for(const[o,c]of[[70,PALE],[0,BLUE]]){x.fillStyle=c;x.beginPath();x.moveTo(X-120+o,Y-190+o/3);x.lineTo(X+120+o,Y-190+o/3);x.lineTo(X+120+o,Y+190);x.lineTo(X+o,Y+90);x.lineTo(X-120+o,Y+190);x.fill()}},
@@ -355,13 +351,13 @@ const CARDS={
   T(n,W/2,1250,170,{f:HAN,col:RED,al:'center',max:920});T(d,W/2,1370,54,{al:'center',max:920});
   p.R(80,1500,920,140,INK);T(s.type.why,W/2,1590,52,{w:700,col:'#fff',al:'center',max:860});const[g,b]=matesOf(s.type.id).map(k=>TYPES[k][0]);T('찰떡 '+g,80,1722,42,{col:BLUE,max:440});T('상극 '+b,W-80,1722,42,{col:RED,al:'right',max:440});return`나의 유형 ${n}. ${s.type.why}. 찰떡 ${g}, 상극 ${b}`},
  // 네 칸에 사진과 상 이름. 모자란 칸은 내 유형 캐릭터가 포즈를 잡음
- photo:(p,s)=>{const{x,T,R}=p,bg=['#ffe07a','#ff9db5','#9be3c1','#cdb8ff'],w=452,zip=!quick,h=zip?410:480,step=h+(zip?146:150);T(picks.length?'내 사진 시상식':'올해의 네 컷',80,430,66,{w:700});
+ photo:(p,s)=>{const{x,T,R}=p,bg=['#ffe07a','#ff9db5','#9be3c1','#cdb8ff'],w=452,h=410,step=556;T('내 사진 시상식',80,430,66,{w:700});
   for(let i=0;i<4;i++){const X=80+(i%2)*(w+16),Y=480+(i>>1)*step,k=picks[i];x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
    if(k?.s.b){if(k.s2?.b){cover(x,k.s.b,X,Y,w/2-4,h);cover(x,k.s2.b,X+w/2+4,Y,w/2-4,h)}else cover(x,k.s.b,X,Y,w,h)}
    else{const[,,z,r,dy]=POSE[i];R(X,Y,w,h,bg[i]);x.translate(X+w/2,Y+h/2+dy);x.rotate(r);x.scale(z,z);art[s.type.id](p,0,0)}
    x.restore();T(k?k.a:POSE[i][0],X,Y+h+62,54,{f:HAN,col:RED,max:w});T(k?k.b:POSE[i][1],X,Y+h+108,34,{max:w})}
-  if(zip){T('달마다 올린 사진 색',80,1640,36,{w:700});tone.forEach((c,m)=>{R(80+m*77,1660,73,64,c||PALE);T(m+1,80+m*77+36,1760,28,{al:'center',col:MUTE})})}
-  return(picks.length?'내 사진 시상식. ':'올해의 네 컷. ')+[0,1,2,3].map(i=>picks[i]?`${picks[i].a}, ${picks[i].b}`:POSE[i][0]).join('. ')},
+  T('달마다 올린 사진 색',80,1640,36,{w:700});tone.forEach((c,m)=>{R(80+m*77,1660,73,64,c||PALE);T(m+1,80+m*77+36,1760,28,{al:'center',col:MUTE})});
+  return'내 사진 시상식. '+[0,1,2,3].map(i=>picks[i]?`${picks[i].a}, ${picks[i].b}`:POSE[i][0]).join('. ')},
  // 반응(좋아요, 댓글, 저장, 공유)이 제일 많았던 셋. 1등만 크게
  best:(p,s)=>{const{x,T,R,C}=p,day=h=>{const d=new Date(h.t*1000);return`${d.getMonth()+1}월 ${d.getDate()}일 ${h.kind}`},bg=['#ffe07a','#ff9db5','#9be3c1'];T('반응 찢은 게시물 TOP 3',80,430,66,{w:700});
   [[80,480,920,590],[80,1290,452,310],[548,1290,452,310]].forEach(([X,Y,w,h],i)=>{const k=best[i];x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();
@@ -371,36 +367,29 @@ const CARDS={
    T('반응 '+nf(k.n),X,Y+h+(i?66:92),i?52:88,{f:HAN,col:RED,max:i?w:520});T(day(k),i?X:1000,Y+h+(i?114:84),i?34:46,{w:700,al:i?'left':'right',max:i?w:380});
    if(!i)T([['좋아요',k.like],['댓글',k.comment],['저장',k.save],['공유',k.share]].filter(a=>a[1]).map(a=>a[0]+' '+nf(a[1])).join(', '),X,Y+h+156,42,{max:920})});
   return'반응 제일 좋았던 셋. '+best.map((k,i)=>`${i+1}등 ${day(k)}, 반응 ${nf(k.n)}`).join('. ')},
- mates:(p,s)=>{const{T,R,x}=p,t=s.type.id;T('평생 갈 애, 거를 애',80,430,66,{w:700,max:920});
-  matesOf(t).forEach((k,i)=>{const Y=490+i*630,d=duoOf(t,k),c=i?RED:BLUE;R(80,Y,920,590,i?'#ffe3ea':PALE);x.save();x.translate(280,Y+220);x.scale(.78,.78);art[k](p,0,0);x.restore();
-   T(i?'상극':'찰떡',490,Y+140,60,{f:HAN,col:c});T(d[0]+'점',960,Y+140,90,{f:HAN,col:c,al:'right'});T(TYPES[k][0],490,Y+270,84,{f:HAN,max:470});[d[1],d[2]].forEach((l,j)=>T(l,W/2,Y+470+j*66,48,{w:700,al:'center',max:860}))});
-  const[g,b]=matesOf(t);return`찰떡 ${TYPES[g][0]} ${duoOf(t,g)[0]}점, 상극 ${TYPES[b][0]} ${duoOf(t,b)[0]}점`},
- sum:(p,s)=>{const{T,R}=p;T(s.year,W/2,660,400,{f:HAN,col:RED,al:'center',max:920});
-  const L=[['새벽 2시엔',s.a[0]],['친구 셀카엔',s.a[1]],['맛집에선',s.a[2]],['숨기는 것',s.a[3]]];if(s.fav)L.push(['최애 계정',$('mask').checked?'비밀 계정':s.fav]);
-  L.forEach(([a,b],i)=>{const Y=850+i*136;T(a,80,Y,48,{w:400});T(b,W-80,Y+6,74,{f:HAN,al:'right',max:560});R(80,Y+42,920,2,PALE)});
-  R(80,1530,920,210,BLUE);T('나의 유형',130,1652,46,{col:'#fff'});T(TYPES[s.type.id][0],950,1664,92,{f:HAN,col:'#fff',al:'right',max:560});
-  return`${s.year}년 요약. `+L.map(a=>a.join(' ')).join(', ')+`, 유형 ${TYPES[s.type.id][0]}`}};
+};
 const INKS=[BLUE,INK];
-// 무엇으로 만들든 네 컷
-const four=()=>quick?(inv?[duo,CARDS.type,CARDS.photo,CARDS.sum]:[CARDS.type,CARDS.photo,CARDS.mates,CARDS.sum]):[...(inv?[duo,CARDS.like]:[CARDS.like]),best.length?CARDS.best:picks.length?CARDS.photo:CARDS.day,...(inv?[]:[CARDS.time]),CARDS.type];
-const duo=p=>{const{T,R,x}=p,me=mine(),M=match(inv,me),same=inv.mode===me.mode,tag=k=>k.mode==='zip'?' (진짜 기록)':'';T('우리 인스타 궁합',80,430,66,{w:700});
- [[inv,290],[me,790]].forEach(([k,X])=>{x.save();x.translate(X,690);x.scale(.82,.82);art[k.type.id](p,0,0);x.restore();T(k.nick+(same&&k.mode!=='zip'?'':tag(k)),X,960,46,{al:'center',col:MUTE,max:440});T(TYPES[k.type.id][0],X,1040,76,{f:HAN,al:'center',max:440})});
+// 언제나 네 컷
+const four=()=>[...(inv?[duo,CARDS.like]:[CARDS.like]),best.length?CARDS.best:picks.length?CARDS.photo:CARDS.day,...(inv?[]:[CARDS.time]),CARDS.type];
+const duo=p=>{const{T,R,x}=p,me=mine(),M=match(inv,me),tag=k=>k.mode==='zip'&&inv.mode!=='zip'?' (진짜 기록)':'';T('우리 인스타 궁합',80,430,66,{w:700});
+ [[inv,290],[me,790]].forEach(([k,X])=>{x.save();x.translate(X,690);x.scale(.82,.82);art[k.type.id](p,0,0);x.restore();T(k.nick+tag(k),X,960,46,{al:'center',col:MUTE,max:440});T(TYPES[k.type.id][0],X,1040,76,{f:HAN,al:'center',max:440})});
  T('×',540,720,110,{f:HAN,al:'center',col:RED});T(M.n+'점',W/2,1300,230,{f:HAN,al:'center',col:RED});M.l.forEach((l,i)=>T(l,W/2,1396+i*70,54,{w:700,al:'center',max:920}));
- (same&&me.mode==='quiz'?['새벽 2시','친구 셀카','맛집']:['','','']).forEach((n,i)=>{const Y=1580+i*80;R(80,Y-56,920,2,PALE);T(inv.a[i],80,Y,44,{max:same&&me.mode==='quiz'?330:440});T(n,W/2,Y,38,{w:400,al:'center',col:MUTE});T(me.a[i],W-80,Y,44,{al:'right',max:same&&me.mode==='quiz'?330:440})});
+ [0,1,2].forEach(i=>{const Y=1580+i*80;R(80,Y-56,920,2,PALE);T(inv.a[i],80,Y,44,{max:440});T(me.a[i],W-80,Y,44,{al:'right',max:440})});
  return`${inv.nick}, ${me.nick} 궁합 ${M.n}점. ${M.l.join(' ')}`};
 // 예전 링크(#duo-)의 답을 지금 유형으로 읽기
 const OLD=[['아침','낮','저녁','새벽'],['좋아요','저장','댓글','올리기','눈팅'],['매일 조금씩','주말에 몰아서','보는 계정만']];
 const oldType=([t,a,h])=>({저장:'save',댓글:'talk',올리기:'maker'}[a]||(t==='새벽'?'night':h==='주말에 몰아서'?'weekend':h==='보는 계정만'?'fan':'heart'));
-const quizMe=(ix,nick)=>{const id=typeOf(ix);return{mode:'quiz',ix,nick,a:ix.map((k,i)=>ASK[i][1][k][1]),type:{id,why:`답 256가지 중 ${COUNT[id]}가지에서만 뜨는 유형`}}};
+// 질문으로 만들던 때 보낸 링크(#duo2-)도 계속 읽음
+const quizMe=(ix,nick)=>({mode:'quiz',nick,a:ix.map((k,i)=>ASK[i][1][k][1]),type:{id:typeOf(ix)}});
 const zipMe=(id,likes,hour,mon,nick)=>({mode:'zip',nick,type:{id},likes,hour,mon,a:[`좋아요 ${nf(likes)}번`,hourName(hour)+' 접속',`${mon+1}월에 제일 바쁨`]});
-// 지금 화면의 나: 질문으로 만들었으면 그 답, ZIP을 넣었으면 진짜 기록
-const mine=()=>quick||zipMe(S.type.id,S.k.like,S.bh,S.bm,znick||'나');
+// 지금 화면의 나
+const mine=()=>zipMe(S.type.id,S.k.like,S.bh,S.bm,znick||'나');
 
 /* ---------- 6. 화면 ---------- */
-// 링크: 질문은 #duo2-<답 번호 4개>, ZIP은 #duo3-<유형><시간 2자리><달><좋아요 수>, 뒤에 -<닉네임 UTF-8 hex>. 서버 없이 주소에만 담김
+// 링크: #duo3-<유형><시간 2자리><달><좋아요 수>, 뒤에 -<닉네임 UTF-8 hex>. 서버 없이 주소에만 담김
 const BASE=location.origin+location.pathname;
 const hex=(n,w=1)=>n.toString(16).padStart(w,'0');
-const linkOf=q=>BASE+(q.mode==='zip'?'#duo3-'+hex(ORDER.indexOf(q.type.id))+hex(q.hour,2)+hex(q.mon)+hex(q.likes):'#duo2-'+q.ix.join(''))+'-'+[...new TextEncoder().encode(q.nick)].map(b=>hex(b,2)).join('');
+const linkOf=q=>BASE+'#duo3-'+hex(ORDER.indexOf(q.type.id))+hex(q.hour,2)+hex(q.mon)+hex(q.likes)+'-'+[...new TextEncoder().encode(q.nick)].map(b=>hex(b,2)).join('');
 function readLink(){
   const m=/^#duo([23]?)-([0-9a-f]{4,10})-((?:[0-9a-f]{2}){1,40})$/.exec(location.hash);if(!m)return null;
   const nick=new TextDecoder().decode(Uint8Array.from(m[3].match(/../g),h=>parseInt(h,16))).replace(/\p{C}/gu,'').trim().slice(0,8)||'친구',c=m[2],d=[...c].map(v=>parseInt(v,16));
@@ -410,18 +399,18 @@ function readLink(){
   const a=OLD.map((o,i)=>o[d[i]]);return a.every(Boolean)?{mode:'old',nick,a,type:{id:oldType(a)}}:null;
 }
 let znick='';
-let inv=null,sample=true,quick=null,events=[],cur=0,S,cards=[],cv=[];
+let inv=null,sample=true,events=[],cur=0,S,cards=[],cv=[];
 const rail=$('rail');
 function deck(list){cards=list;cv=list.map(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.setAttribute('role','img');return c});rail.replaceChildren(...cv);$('segs').replaceChildren(...list.map(()=>document.createElement('i')));rail.scrollTo({left:0,behavior:'instant'});at()}
 function paint(){cards.forEach((f,i)=>{const p=pen(cv[i]);sheet(p,S,i,INKS[i%2]);cv[i].setAttribute('aria-label',f(p,S))})}
 async function draw(){
-  S=quick||stats(events,+$('year').value);used.clear();paint();
+  S=stats(events,+$('year').value);used.clear();paint();
   try{await picsReady;await Promise.all([...used].map(([f,t])=>document.fonts.load(f,[...new Set(t)].join(''))))}catch{}
   paint();
 }
 // ZIP 결과 만들기. 연도를 바꾸면 그 해 사진으로 다시 뽑음
 async function build(tell){
-  const y=+$('year').value,top=await bestOf(y),g=top.length?{got:[],tone:[]}:await choose(y,tell);if(y!==+$('year').value||quick)return;best=top;picks=g.got;tone=g.tone;spare=g.n>g.got.length;S=stats(events,y);const i=cv.length&&!tell?cur:0;deck(four());rail.scrollTo({left:i*rail.clientWidth,behavior:'instant'});await draw();return g.n;
+  const y=+$('year').value,top=await bestOf(y),g=top.length?{got:[],tone:[]}:await choose(y,tell);if(y!==+$('year').value)return;best=top;picks=g.got;tone=g.tone;spare=g.n>g.got.length;S=stats(events,y);const i=cv.length&&!tell?cur:0;deck(four());rail.scrollTo({left:i*rail.clientWidth,behavior:'instant'});await draw();return g.n;
 }
 function years(){
   const c={};for(const e of events){const y=new Date(e.t*1000).getFullYear();c[y]=(c[y]||0)+1}
@@ -430,13 +419,13 @@ function years(){
 }
 let hush;const say=t=>{$('msg').textContent=t;$('msg').classList.add('on');clearTimeout(hush);hush=setTimeout(()=>$('msg').classList.remove('on'),4500)};
 const show=v=>{document.body.dataset.view=v;$('resume').hidden=!cv.length;if(v==='result')document.body.classList.add('again')},go=i=>rail.scrollTo({left:i*rail.clientWidth});
-function at(){cur=Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/(rail.clientWidth||1))));$('pos').textContent=`${cur+1} / ${cards.length}`;[...$('segs').children].forEach((e,i)=>e.classList.toggle('on',i<=cur));const ph=!quick&&cards[cur]===CARDS.photo;$('swap').hidden=!ph||!spare;$('mask').parentNode.hidden=ph&&spare;$('prev').disabled=cur===0;$('next').disabled=cur===cards.length-1}
+function at(){cur=Math.max(0,Math.min(cards.length-1,Math.round(rail.scrollLeft/(rail.clientWidth||1))));$('pos').textContent=`${cur+1} / ${cards.length}`;[...$('segs').children].forEach((e,i)=>e.classList.toggle('on',i<=cur));const ph=cards[cur]===CARDS.photo;$('swap').hidden=!ph||!spare;$('mask').parentNode.hidden=ph&&spare;$('prev').disabled=cur===0;$('next').disabled=cur===cards.length-1}
 let busy=false;
 async function take(fs){
   fs=[...fs];if(!fs.length||busy)return;busy=true;$('zerr').textContent='';$('drop').classList.add('busy');$('upt').textContent='기록 읽는 중';$('ups').textContent='파일이 크면 조금 걸려요. 이 화면을 켜 두세요.';
   try{
     if(!('DecompressionStream'in window))throw Error('이 브라우저는 ZIP을 못 읽어요. 크롬이나 사파리를 최신 버전으로 업데이트해 주세요.');
-    const{ev,bad,ph}=await load(fs);events=ev;shots=ph;skip.clear();sample=false;quick=null;$('year').hidden=false;years();const seen=await build(v=>$('upt').textContent=`사진 구경하는 중 ${Math.round(v*100)}%`);show('result');rail.scrollTo({left:0,behavior:'instant'});at();if($('zdlg').open)$('zdlg').close();
+    const{ev,bad,ph}=await load(fs);events=ev;shots=ph;skip.clear();sample=false;years();const seen=await build(v=>$('upt').textContent=`사진 구경하는 중 ${Math.round(v*100)}%`);show('result');rail.scrollTo({left:0,behavior:'instant'});at();if($('zdlg').open)$('zdlg').close();
     play($('flash'),'on');play(rail,'print');say(`${nf(ev.length)}개 기록${seen?`이랑 사진 ${nf(seen)}장`:''} 싹 다 봄 ㅋㅋ`+(inv?' 궁합도 ㄹㅇ 기록으로 뽑음':'')+(bad?` (파일 ${bad}개는 못 읽어서 뺐어요)`:''))}
   catch(e){openZip();$('zerr').textContent=e.message||'파일을 읽지 못했어요. ZIP을 다시 내려받아 넣어 주세요.'}
   busy=false;$('drop').classList.remove('busy');$('upt').textContent=UP[0];$('ups').textContent=UP[1];
@@ -448,7 +437,7 @@ $('zipin').onclick=openZip;$('zclose').onclick=()=>$('zp2').hidden?$('zdlg').clo
 {const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,and=/Android/.test(ua),web=$('webopen').href;
  $('route').innerHTML=(ios||and?'인스타 앱에서 프로필 → 오른쪽 위 메뉴 → ':'인스타 웹에서 더 보기 → 설정 → ')+'<b>계정 센터</b>(또는 Meta 계정) → <b>내 정보 및 권한</b> → <b>내 정보 내보내기</b>';
  if(ios||and){$('appopen').hidden=false;$('appopen').href=and?web.replace('https:','intent:')+'#Intent;scheme=https;package=com.instagram.android;S.browser_fallback_url='+encodeURIComponent(web)+';end':'instagram://app'}else $('webopen').className='btn go'}
-$('zdlg').onclick=e=>{const b=$('zdlg').getBoundingClientRect();if(e.detail&&e.target===$('zdlg')&&(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right))$('zdlg').close()};$('zquiz').onclick=()=>{$('zdlg').close();$('quick').click()};
+$('zdlg').onclick=e=>{const b=$('zdlg').getBoundingClientRect();if(e.detail&&e.target===$('zdlg')&&(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right))$('zdlg').close()};
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';take(f)};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();take(e.dataTransfer.files)});
 // ZIP이 준비될 때까지 시간이 걸리므로 돌아올 주소를 남겨 둠. 초대로 왔으면 초대 링크 그대로
@@ -468,10 +457,10 @@ $('close').onclick=()=>$('dlg').close();
 // 네 장을 한 장에 모은 인화지. 9:16 카드를 두 줄로 놓아 스토리 크기에 맞음
 function print(){
   const c=document.createElement('canvas');c.width=W;c.height=H;const p=pen(c);p.R(0,0,W,H,'#fff');cv.forEach((k,i)=>p.x.drawImage(k,40+(i%2)*510,40+(i>>1)*889,490,871));
-  const n=quick?quick.nick:znick;p.T('인스타네컷',40,1878,62,{f:HAN});p.T((n&&n!=='익명'?n+', ':'')+S.year,W-40,1878,50,{f:HAN,al:'right',max:560});return c;
+  const n=znick;p.T('인스타네컷',40,1878,62,{f:HAN});p.T((n&&n!=='익명'?n+', ':'')+S.year,W-40,1878,50,{f:HAN,al:'right',max:560});return c;
 }
 let paper=null;
-$('save').onclick=async()=>{await document.fonts.load('40px '+HAN,'인스타네컷0123456789, '+(quick?.nick||znick)).catch(()=>{});paper=print();$('sheet4').src=paper.toDataURL('image/jpeg',.85);$('sdlg').showModal()};
+$('save').onclick=async()=>{await document.fonts.load('40px '+HAN,'인스타네컷0123456789, '+znick).catch(()=>{});paper=print();$('sheet4').src=paper.toDataURL('image/jpeg',.85);$('sdlg').showModal()};
 $('save4').onclick=()=>keep(paper,`instanecut-${S.year}.png`);$('save1').onclick=()=>keep(cv[cur],`instanecut-${S.year}-${cur+1}.png`);$('sclose').onclick=()=>$('sdlg').close();
 const keep=(c,fn)=>c.toBlob(async b=>{
   const show=()=>{$('shot').src=c.toDataURL('image/png');$('dlg').showModal()};
@@ -480,43 +469,35 @@ const keep=(c,fn)=>c.toBlob(async b=>{
   if(matchMedia('(pointer:coarse)').matches){if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}return show()}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
 const play=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
-let step=0,ans=[];
-function ask(){
-  const q=ASK[step];$('step').textContent=`${step+1} / 5`;$('q').textContent=q?q[0]:'거의 다 옴 ㅋㅋ';$('opts').className='opts';$('extra').hidden=!!q;
-  $('opts').replaceChildren(...(q?q[1]:[]).map((t,k)=>{const b=document.createElement('button');b.textContent=t[0];b.onclick=()=>{ans[step++]=k;ask()};return b}));
-  $('back').textContent=step?'뒤로':'닫기';
-  if($('ask').open)for(const i of['q',q?'opts':'extra'])play($(i),'turn');
-}
-$('quick').onclick=()=>{step=0;ans=[];ask();$('ask').showModal()};
-$('back').onclick=()=>{if(step){step--;ask()}else $('ask').close()};
-$('make').onclick=async()=>{
-  $('make').disabled=true;let miss=0;const mineP=[];skip.clear();
-  for(const f of[...$('pics').files].slice(0,4))try{const b=await createImageBitmap(f);mineP.push({b,f:feats(b)})}catch{miss++}
-  quick={...quizMe([...ans],$('nick').value.trim()||'익명'),year:2026,fav:$('fav').value.trim()};$('year').hidden=true;
-  picks=award(mineP);show('result');deck(four());await draw();
-  $('make').disabled=false;$('ask').close();play($('flash'),'on');play(rail,'print');say((inv?'점수 떴다 ㄷㄷ 다음 희생자한테도 보내 ㄱㄱ':'유형 떴다 ㅋㅋ 혼자 맞기 억울하면 친구도 끌고 와')+(miss?` (사진 ${miss}장은 못 열었어요)`:''));
-};
 async function share(){
-  if(!quick&&sample)return openZip();
-  if(!quick&&!znick){$('ndlg').showModal();return}
-  const q=mine(),url=linkOf(q),text=`나 인스타 유형 '${TYPES[q.type.id][0]}' 뜸 ㅋㅋ${quick?'':' ㄹㅇ 기록으로 뽑은 거임.'} 너랑 몇 점인지 까보자. 쫄?`;
+  if(sample)return openZip();
+  if(!znick){$('ndlg').showModal();return}
+  const q=mine(),url=linkOf(q),text=`나 인스타 유형 '${TYPES[q.type.id][0]}' 뜸 ㅋㅋ ㄹㅇ 기록으로 뽑은 거임. 너랑 몇 점인지 까보자. 쫄?`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text,url})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);say('링크 복사됨. 친구한테 붙여넣기 ㄱㄱ')}
   catch{$('link').value=text+'\n'+url;$('ldlg').showModal();$('link').select()}
 }
 let clip=null;
+// 영상에 쓸 재료. 카드 그림이 아니라 숫자와 사진을 넘겨 장면마다 따로 움직이게 함
+function story(){
+  const faceOf=k=>{if(PIC[k])return PIC[k];const c=document.createElement('canvas');c.width=c.height=490;const p=pen(c);p.x.translate(245,245);art[k](p,0,0);return c},faces=Object.fromEntries(ORDER.map(k=>[k,faceOf(k)])),t=S.type.id,me=mine(),n=znick;
+  const o={year:String(S.year),who:n&&n!=='익명'&&n!=='나'?n+' 인스타':'내 인스타',faces,reel:ZIPS.map(k=>faces[k]),type:{name:TYPES[t][0],desc:TYPES[t][1],why:S.type.why,img:faces[t]},print:print(),url:location.host+location.pathname.replace(/\/(index\.html)?$/,'')};
+  if(inv){const m=match(inv,me);o.duo={n:m.n,lines:m.l,a:{nick:inv.nick,img:faces[inv.type.id]},b:{nick:me.nick,img:faces[t]}}}
+  const shots=()=>[0,1,2,3].map(i=>{const w=picks[i];return w?.s.b?{a:w.a,b:w.b,img:w.s.b,img2:w.s2?.b}:{a:POSE[i][0],b:POSE[i][1],k:POSE[i][2],r:POSE[i][3]}});
+  Object.assign(o,{likes:S.k.like,avg:(S.k.like/S.days).toFixed(1),top:S.top.slice(0,3).map(([u,c],i)=>[name(u,i),c]),hour:S.bh,hourName:hourName(S.bh),month:S.bm+1});
+    if(best.length)o.best=best.map(h=>{const d=new Date(h.t*1000);return{n:h.n,img:h.b,label:`${d.getMonth()+1}월 ${d.getDate()}일 ${h.kind}`}});else if(picks.length)o.shots=shots().filter(s=>s.img);else o.day={date:`${S.best.mo+1}월 ${S.best.d}일`,n:S.best.n};
+  return o;
+}
 $('video').onclick=async()=>{
-  if(!quick&&sample)return openZip();
+  if(sample)return openZip();
   const b=$('video'),label=b.textContent;b.disabled=true;b.textContent='제작 0%';
   try{
-    const{makeVideo}=await import('./video.mjs'),k=S.type.id;await picsReady;let face=PIC[k];
-    if(!face){face=document.createElement('canvas');face.width=face.height=490;const p=pen(face);p.x.translate(245,245);art[k](p,0,0)}
-    const v=await makeVideo({cards:[...cv],print:print(),title:quick&&quick.nick!=='익명'?quick.nick+'의 네 컷':znick?znick+'의 네 컷':S.year+' 내 인스타',url:location.host+location.pathname.replace(/\/(index\.html)?$/,''),face},p=>b.textContent=`제작 ${Math.round(p*100)}%`);
+    const{makeVideo}=await import('./video.mjs');await picsReady;const v=await makeVideo(story(),p=>b.textContent=`제작 ${Math.round(p*100)}%`);
     clip=new File([v],`instanecut-${S.year}.mp4`,{type:'video/mp4'});$('clip').src=URL.createObjectURL(clip);
     const phone=matchMedia('(pointer:coarse)').matches,can=phone&&!!navigator.canShare?.({files:[clip]});$('vshare').hidden=!can;
-    $('vnote').textContent=can?'공유 창에서 인스타그램을 누르고 스토리를 고르면 돼요.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
+    $('vnote').textContent=can?'공유 창에서 인스타 → 스토리 ㄱㄱ. 120BPM 노래를 붙이면 전환이 박자에 딱 맞아요.':phone?'이 앱 안에서는 저장이 안 될 수 있어요. 메뉴에서 크롬이나 사파리로 열어 주세요.':'휴대폰에서 이 페이지를 열면 인스타그램으로 바로 공유할 수 있어요.';
     $('vdlg').showModal();
-  }catch(e){say(e.message||'영상을 만들지 못했어요. 다시 눌러 주세요.')}
+  }catch(e){say(/[가-힣]/.test(e.message)?e.message:'영상을 만들지 못했어요. 다시 눌러 주세요.')}
   b.disabled=false;b.textContent=label;
 };
 $('vshare').onclick=async()=>{try{await navigator.share({files:[clip]})}catch(e){if(e.name!=='AbortError')$('vnote').textContent='공유 창을 열지 못했어요. 영상을 저장한 뒤 스토리에 올려 주세요.'}};
@@ -525,12 +506,12 @@ $('vclose').onclick=()=>$('vdlg').close();$('vdlg').onclose=()=>{$('clip').pause
 $('share').onclick=share;$('zgo').onclick=async()=>{znick=$('znick').value.trim()||'익명';$('ndlg').close();await draw();share()};$('ncancel').onclick=()=>$('ndlg').close();
 $('lclose').onclick=()=>$('ldlg').close();
 function start(){
-  inv=readLink();quick=null;$('quick').textContent=inv?'질문 4개로 점수 까기':'질문 4개로 만들기';$('zipin').textContent=inv?'내 ZIP으로 점수 까기':'ZIP으로 만들기';
+  inv=readLink();$('zipin').textContent=inv?'내 ZIP으로 점수 까기':'ZIP으로 만들기';
   show('home');hero();
 }
 // 첫 화면 네컷: 평소엔 유형 캐릭터들, 초대 링크면 왼쪽은 친구 유형, 오른쪽은 빈자리
 function strips(){
-  const bg=['#ffe07a','#ff9db5','#9be3c1','#cdb8ff'],ks=['heart','ghost','reels','food','lurk','second','ex','dm'];
+  const bg=['#ffe07a','#ff9db5','#9be3c1','#cdb8ff'],ks=['heart','night','reels','maker','lurk','talk','save','fan'];
   document.querySelectorAll('.strip canvas').forEach((c,i)=>{c.width=640;c.height=480;const p=pen(c);p.R(0,0,640,480,bg[(i+(i>3?2:0))%4]);
     if(inv&&i>3)return p.T('?',320,360,340,{f:HAN,al:'center'});
     p.x.translate(320,250);p.x.rotate([-.08,.06,0,.09][i%4]);art[inv?inv.type.id:ks[i]](p,0,0)});
@@ -538,12 +519,12 @@ function strips(){
 }
 const HOME=[$('title').innerHTML,$('lead').textContent];
 function hero(){
-  if(inv){$('title').replaceChildren(inv.nick+' 등판 ㄷㄷ',document.createElement('br'),'옆자리 비었음');$('lead').textContent=`${inv.nick} 유형: ${TYPES[inv.type.id][0]}${inv.mode==='zip'?' (ㄹㅇ 기록이라 반박 불가)':''}. ZIP 넣거나 질문 답하면 둘이 몇 점인지 바로 뜸.`}
+  if(inv){$('title').replaceChildren(inv.nick+' 등판 ㄷㄷ',document.createElement('br'),'옆자리 비었음');$('lead').textContent=`${inv.nick} 유형: ${TYPES[inv.type.id][0]}${inv.mode==='zip'?' (ㄹㅇ 기록이라 반박 불가)':''}. ZIP 넣으면 둘이 몇 점인지 바로 뜸.`}
   else{$('title').innerHTML=HOME[0];$('lead').textContent=HOME[1]}
   strips();Promise.all([picsReady,document.fonts.load('40px '+HAN,'?').catch(()=>{})]).then(strips);
 }
 const pickType=k=>{for(const b of $('grid').children)b.setAttribute('aria-pressed',b.dataset.k===k);const[g,w]=matesOf(k).map(t=>TYPES[t][0]),e=(t,x)=>{const n=document.createElement(t);n.textContent=x;return n};$('pick').replaceChildren(e('b',TYPES[k][0]),e('span',TYPES[k][1]),e('small',`찰떡 ${g}, 상극 ${w}`))};
-$('dexopen').onclick=()=>{if(!$('grid').children.length)$('grid').append(...ORDER.map(k=>{const b=document.createElement('button'),i=new Image;i.alt=TYPES[k][0];i.src=`img/${k}.webp`;b.dataset.k=k;b.append(i);b.onclick=()=>pickType(k);return b}));pickType(ORDER[Math.floor(Math.random()*16)]);$('xdlg').showModal()};$('xclose').onclick=()=>$('xdlg').close();
+$('dexopen').onclick=()=>{if(!$('grid').children.length)$('grid').append(...ZIPS.map(k=>{const b=document.createElement('button'),i=new Image;i.alt=TYPES[k][0];i.src=`img/${k}.webp`;b.dataset.k=k;b.append(i);b.onclick=()=>pickType(k);return b}));pickType(ZIPS[Math.floor(Math.random()*ZIPS.length)]);$('xdlg').showModal()};$('xclose').onclick=()=>$('xdlg').close();
 document.querySelectorAll('.curtain').forEach(c=>{c.onanimationend=()=>c.remove();setTimeout(()=>c.remove(),4000)});
 addEventListener('hashchange',start);start();
 }

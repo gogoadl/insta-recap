@@ -1,4 +1,4 @@
-// 유형, 질문, 궁합 문구. 웃긴 말만 고치려면 이 파일만 바꾸면 됨
+// 유형과 궁합 문구. 웃긴 말만 고치려면 이 파일만 바꾸면 됨
 const TYPES={
  'night':["새벽 3시 망령","내일의 나한테 L 넘기는 중"],
  'save':["저장만 하는 빌런","저장은 오지게 함, 다시 본 적은 없음"],
@@ -17,7 +17,9 @@ const TYPES={
  'dm':["릴스 배달부","하루 20개 발송, 답장은 ㅋ 하나"],
  'second':["부계 문어발","지금 어느 계정인지 본인도 모름 ㅋㅋ"]};
 const ORDER=Object.keys(TYPES);
-// 질문 → [보기, 카드에 적을 짧은 말, 유형 점수]
+// ZIP 기록으로 나올 수 있는 유형. 나머지 7개는 질문으로 만들던 때의 링크를 읽을 때만 씀
+const ZIPS=['night','save','talk','maker','fan','weekend','heart','lurk','reels'];
+// 예전 질문 링크(#duo2-) 읽기용. 질문 → [보기, 카드에 적을 짧은 말, 유형 점수]
 const ASK=[
  ['새벽 2시, 지금 뭐함?',[
   ['릴스 5분만 더 보는 중 (3시간째)','릴스 무한 넘김',{reels:4,night:3,dm:1,save:1}],
@@ -41,8 +43,6 @@ const ASK=[
   ['올렸다가 지운 게시물','지운 게시물',{delete:4,ghost:1,maker:1,dm:1,save:1,reels:1}]]]];
 // 답 번호 네 개 → 유형. 동점이면 뒤쪽(새) 유형이 이김
 function typeOf(ix){const p={};ix.forEach((k,i)=>{for(const[t,n]of Object.entries(ASK[i][1][k][2]))p[t]=(p[t]||0)+n});return ORDER.reduce((a,b)=>(p[b]||0)>=(p[a]||0)?b:a)}
-// 답 256가지 중 이 유형이 나오는 가짓수
-const COUNT={};for(let n=0;n<256;n++){const t=typeOf([n>>6,n>>4&3,n>>2&3,n&3]);COUNT[t]=(COUNT[t]||0)+1}
 // [기본 점수, 첫 줄, 둘째 줄]. 키는 TYPES에 적힌 순서대로 앞-뒤
 const DUO={
  'night-night':[88,"둘 다 다크서클 턱까지 옴","그래도 같이 망해서 외롭진 않음 ㅋㅋ"],
@@ -183,4 +183,4 @@ const DUO={
  'second-second':[70,"둘이 만든 단톡방 인원 16명","사람은 두 명임 ㄷㄷ"]};
 const duoOf=(a,b)=>DUO[[a,b].sort((p,q)=>ORDER.indexOf(p)-ORDER.indexOf(q)).join('-')];
 // 가장 잘 맞는 유형과 최악인 유형 (자기 자신 제외)
-const matesOf=t=>{const r=ORDER.filter(k=>k!==t).sort((a,b)=>duoOf(t,b)[0]-duoOf(t,a)[0]);return[r[0],r.at(-1)]};
+const matesOf=t=>{const r=ZIPS.filter(k=>k!==t).sort((a,b)=>duoOf(t,b)[0]-duoOf(t,a)[0]);return[r[0],r.at(-1)]};
