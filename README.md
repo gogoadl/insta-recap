@@ -2,7 +2,7 @@
 
 인스타그램에서 내보낸 ZIP을 넣으면 진짜 기록으로 내 유형, 연말 결산 카드, 친구 궁합을 만들어 주는 페이지예요.
 
-**바로 해보기: https://gogoadl.github.io/insta-recap/**
+**바로 해보기: https://insta-necut.hyeonwoop-dev.workers.dev/**
 
 ![인스타네컷 미리보기](og.png)
 
@@ -64,9 +64,9 @@ node tests/version.js --write
 
 ## 배포
 
-`main`에 푸시하면 GitHub Pages에 자동으로 반영돼요.
+`main`에 푸시하면 Cloudflare Workers(대표 주소)와 GitHub Pages(https://gogoadl.github.io/insta-recap/) 두 곳에 자동으로 반영돼요. GitHub Pages는 예전에 보낸 궁합 링크가 계속 열리도록 남겨 뒀어요.
 
-Cloudflare Workers 정적 사이트로도 올릴 수 있어요. 설정은 `wrangler.jsonc`, 올리지 않을 파일은 `.assetsignore`에 있어요. Cloudflare 대시보드에서 이 저장소를 연결할 때 Worker 이름은 `insta-necut`으로 맞춰야 해요.
+Cloudflare 설정은 `wrangler.jsonc`, 올리지 않을 파일은 `.assetsignore`에 있어요. 대시보드의 Worker 이름과 설정 파일의 `name`은 `insta-necut`으로 같아야 배포돼요.
 
 ---
 
