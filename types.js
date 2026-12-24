@@ -33,7 +33,7 @@ const SCORE={
 const pairOf=(a,b)=>[a,b].sort((p,q)=>ORDER.indexOf(p)-ORDER.indexOf(q)).join('-');
 // lang 파일의 궁합 문구 한 줄: 앞-뒤|첫 줄|둘째 줄
 const duoText=s=>Object.fromEntries(s.trim().split('\n').map(l=>{const[k,...v]=l.split('|');return[k,v]}));
-// [점수, 첫 줄, 둘째 줄]
-const duoOf=(a,b)=>{const k=pairOf(a,b);return[SCORE[k],...L.duo[k]]};
+// [점수, 첫 줄, 둘째 줄]. 예전 링크에만 나오는 유형이 끼면 두 유형의 설명을 한 줄씩 보여줌
+const duoOf=(a,b)=>{const k=pairOf(a,b),[p,q]=k.split('-');return[SCORE[k],...L.duo[k]||[L.types[p][1],p===q?L.both:L.types[q][1]]]};
 // 가장 잘 맞는 유형과 최악인 유형 (자기 자신 제외)
 const matesOf=t=>{const r=ZIPS.filter(k=>k!==t).sort((a,b)=>SCORE[pairOf(t,b)]-SCORE[pairOf(t,a)]);return[r[0],r.at(-1)]};
